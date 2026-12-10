@@ -35,3 +35,24 @@ References:
 - https://github.com/XTLS/Xray-core/blob/v26.9.9/infra/conf/xray.go
 - https://github.com/XTLS/Xray-core/blob/v26.9.9/proxy/tun/handler.go
 - https://xtls.github.io/en/config/inbound.html
+
+## Codex on Windows
+
+The same taskbar application can start its backend from the registered Windows package
+(`app\resources\codex.exe`) or the per-user `OpenAI\Codex\bin` directory. The Codex / ChatGPT
+selection in the alpha.34 candidate covers both. When checking a startup failure, compare the selected paths with the
+`windows_core_runtime_component_resolved` entry for `component=codex` from that launch.
+Run `doctor --network-only --json` using that exact executable. A successful WebSocket upgrade
+checks the handshake. Exercise simultaneous, long responses separately when diagnosing stream resets.
+
+### Обрывы ответа при работе в двух чатах
+
+1. Запишите время ошибки Codex и время последнего запуска ядра в диагностике SLX. При стабильных поколениях TUN и ядра отдельный поток всё ещё может оборваться. Для сравнения запустите два длинных ответа одновременно на каждом транспорте. Меняйте профиль между сериями и отмечайте точное время переключения.
+2. Если на том же ПК установлен ExitLag, проверьте состояние его сетевого драйвера и службы. Закрытое окно ускорителя не показывает состояние драйвера. Команды ниже только читают состояние.
+
+```powershell
+Get-CimInstance Win32_SystemDriver -Filter "Name='nfextlag'" | Select-Object Name, State
+Get-Service -Name ExitLagPmService -ErrorAction SilentlyContinue
+```
+
+3. Наличие драйвера само по себе не устанавливает причину. Если владелец согласен проверить работу без ускорителя, используйте его штатный деинсталлятор, проверьте состояние драйвера и повторите ту же серию с тем же профилем SLX. Сравните число завершённых ответов и повторных подключений для каждого транспорта. Отдельно учитывайте обрывы в момент намеренной смены профиля.
