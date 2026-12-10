@@ -8,6 +8,21 @@ namespace Slx.Client.Core;
 /// </summary>
 public static class XrayCoreConfig
 {
+    public static string BuildProbe(VpnProfile pinned, int port, string user, string password)
+    {
+        PlanValidator.ValidateProfile(pinned);
+        if (!System.Net.IPAddress.TryParse(pinned.Host, out var address) || !EndpointPolicy.IsPublicAddress(address))
+            throw new ClientFault("ENDPOINT_NOT_PUBLIC");
+        return JsonSerializer.Serialize(new
+        {
+            log = new { access = "none", error = "none", loglevel = "none" },
+            inbounds = new[] { XrayConfigBuilder.ProbeInbound(port, user, password) },
+            outbounds = new object[] { new { tag = "block", protocol = "blackhole" }, XrayOutbound.Build(pinned) },
+            routing = new { domainStrategy = "AsIs", rules = new[] { new { type = "field", inboundTag = new[] { "probe" },
+                network = "tcp", port = "443", domain = new[] { "full:www.gstatic.com", "full:slxvpn.com" }, outboundTag = "vpn" } } }
+        });
+    }
+
     public static string Build(VpnProfile profile, XrayCoreLink link)
     {
         PlanValidator.ValidateProfile(profile);

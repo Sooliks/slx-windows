@@ -1,5 +1,12 @@
 # Boundaries
 
+Alpha.34: TransportRotation changes its selected index only after a successful HTTPS probe through
+the pinned candidate and a failed recheck on the live path. AlternateTransportProbe runs a transient,
+job-contained copy of the trusted core with an authenticated loopback listener. Its only allowed
+outbound requests are TCP 443 to the two health origins through that candidate. TunnelFallback owns
+the decision to keep the healthy local resources, repair the current core or use the verified alternate.
+Local resource failures still follow the existing scoped recovery policy.
+
 Alpha.33: EstablishedProbe owns one pooled HTTPS connection at a time through the VPN core's existing
 authenticated local probe inbound. HealthConfirmation confirms reuse on both sides of the fresh-connection
 retry and treats a reopened socket as fresh. TunnelUpstreamHold owns the recovery decision: existing-only

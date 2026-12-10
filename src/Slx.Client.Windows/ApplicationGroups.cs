@@ -36,7 +36,7 @@ public static partial class ApplicationGroups
             foreach(var member in ApplicationFamilies.Members(rule.ExecutablePath))
                 expanded.Add(new(ApplicationFamilies.Id(member),rule.Name,member,rule.Enabled));
             if(!IsGroup(rule.ExecutablePath))continue;
-            foreach(var path in PackageExecutables().Concat(Helpers()).Where(File.Exists))
+            foreach(var path in PackageExecutables().SelectMany(PackageMembers).Concat(Helpers()).Where(File.Exists))
             {
                 var id=new Guid(SHA256.HashData(Encoding.UTF8.GetBytes(path.ToUpperInvariant())).AsSpan(0,16));
                 expanded.Add(new(id,rule.Name,path,rule.Enabled));
@@ -47,12 +47,28 @@ public static partial class ApplicationGroups
         if(result.Count>128)throw new ClientFault("INVALID_APPLICATIONS");
         return result;
     }
-    private static bool IsGroup(string path)=>
-        path.StartsWith(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"WindowsApps","OpenAI.Codex_"),StringComparison.OrdinalIgnoreCase)
-        &&Path.GetFileName(path).Equals("ChatGPT.exe",StringComparison.OrdinalIgnoreCase)
-        ||path.StartsWith(Bin+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase)
+    private static readonly string PackagedCli = Path.Combine("resources", "codex.exe");
+    internal static IEnumerable<string> PackageMembers(string launcher)
+    {
+        yield return launcher;
+        var cli = Path.Combine(Path.GetDirectoryName(launcher)!, PackagedCli);
+        if (File.Exists(cli)) yield return cli;
+    }
+    private static bool IsGroup(string path)
+    {
+        var packages = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "WindowsApps") + Path.DirectorySeparatorChar;
+        if (path.StartsWith(packages + "OpenAI.Codex_", StringComparison.OrdinalIgnoreCase))
+        {
+            var split = path.IndexOf(Path.DirectorySeparatorChar, packages.Length);
+            if (split < 0) return false;
+            var member = path[(split + 1)..];
+            return member.Equals(Path.Combine("app", "ChatGPT.exe"), StringComparison.OrdinalIgnoreCase)
+                || member.Equals(Path.Combine("app", PackagedCli), StringComparison.OrdinalIgnoreCase);
+        }
+        return path.StartsWith(Bin+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase)
         &&(Path.GetFileName(path).Equals("codex.exe",StringComparison.OrdinalIgnoreCase)
             ||Path.GetFileName(path).Equals("codex-code-mode-host.exe",StringComparison.OrdinalIgnoreCase));
+    }
     private static IEnumerable<string> Helpers()
     {
         if(!Directory.Exists(Bin))return [];

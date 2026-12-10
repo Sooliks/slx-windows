@@ -28,7 +28,8 @@ internal sealed partial class TunnelEngine
             var kept = establishedProbe ??= new EstablishedProbe(probe.Port, probe.User, probe.Password);
             var result = await ConnectionHealthCheck.CheckAsync(state,
                 (target, stop) => LocalProbe.ObserveAsync(probe.Port, probe.User, probe.Password, target, stop),
-                () => HealthResourcesReady(token), observed => state = observed, token,
+                () => HealthResourcesReady(token), observed => state = observed.Phase == TunnelPhase.Reconnecting
+                    ? observed with { Phase = TunnelPhase.Checking } : observed, token,
                 deferFailure: upstreamHold.Hold, established: kept.ObserveAsync);
             RecordHealthIncident(result.Confirmation, result.Retained);
             if (result.Retained) { upstreamHold.Reset(); return true; }
@@ -50,8 +51,9 @@ internal sealed partial class TunnelEngine
         await CheckFrontControlAsync(cancellationToken);
         if (failedProbes && FrontAlive && CoreAlive)
         {
+            if (HealthResourcesReady(cancellationToken) && await KeepOrReplaceCoreAsync(cancellationToken)) return true;
             transportExecution.Failed();
-            rotation.Failed("HEALTH_PROBE_FAILED");
+            rotation.RecordFailure("HEALTH_PROBE_FAILED");
             PublishAttempt();
         }
         return false;

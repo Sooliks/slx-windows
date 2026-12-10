@@ -142,29 +142,4 @@ internal sealed partial class TunnelEngine : IControlTunnelEngine
             throw new ClientFault(code);
         }
     }
-
-    /// <summary>
-    /// While the user waits for a first connection, a transport that fails its whole readiness budget
-    /// (for example UDP blocked for Hysteria2) is replaced once by another transport of the same server.
-    /// </summary>
-    private async Task WaitForVpnAsync(Process front, string executable, TunnelPhase phase, CancellationToken cancellationToken)
-    {
-        bool fallback = phase == TunnelPhase.Connecting && rotation.Count > 1;
-        try
-        {
-            await LocalProbe.WaitAsync(probe.Port, probe.User, probe.Password, () => !front.HasExited && CoreAlive,
-                cancellationToken, TimeSpan.FromSeconds(fallback ? 20 : 32));
-        }
-        catch (ClientFault fault) when (fallback && fault.Code == "VPN_PROBE_FAILED" && !front.HasExited && LocalProbe.TunnelReady())
-        {
-            lifecycleJournal.Record(TunnelLifecycleOrigin.ConnectRequest, new(TunnelLifecycleScope.VpnCore, TunnelLifecycleReason.HealthProbeFailed),
-                TunnelLifecycleOutcome.Failed, fault.Code, transportExecution.Current);
-            transportExecution.Failed();
-            rotation.Advance(fault.Code);
-            await StopCoreAsync();
-            await StartCoreAsync(executable, cancellationToken);
-            await LocalProbe.WaitAsync(probe.Port, probe.User, probe.Password, () => !front.HasExited && CoreAlive,
-                cancellationToken, TimeSpan.FromSeconds(15));
-        }
-    }
 }

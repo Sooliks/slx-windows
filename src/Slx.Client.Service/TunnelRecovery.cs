@@ -33,7 +33,8 @@ internal sealed partial class TunnelEngine
         var attemptedTransport = rotation.Count > 0 ? TransportExecution.Candidate(rotation, DateTimeOffset.UtcNow) : null;
         var result = await RecoveryAttempt.RunAsync(decision, RuntimeTrust.Verify, RecoverCoreAsync, RecoverTunnelAsync,
             FailCoreRecoveryAsync, FailTunnelRecoveryAsync,
-            (outcome, code) => lifecycleJournal.Record(origin, decision, outcome, code, attemptedTransport), cancellationToken);
+            (outcome, code) => lifecycleJournal.Record(origin, decision, outcome, code,
+                outcome == TunnelLifecycleOutcome.Connected ? transportExecution.Current : attemptedTransport), cancellationToken);
         if (result.Succeeded) retryAt = 0;
         return result;
     }
@@ -53,7 +54,7 @@ internal sealed partial class TunnelEngine
     {
         transportExecution.Failed();
         await BackgroundCleanup.TryAsync(StopChildAsync);
-        if (code == "VPN_PROBE_FAILED") { rotation.Failed(code); PublishAttempt(); }
+        if (code == "VPN_PROBE_FAILED") { rotation.RecordFailure(code); PublishAttempt(); }
         ScheduleRecovery(code);
     }
 

@@ -12,8 +12,6 @@ public static class XrayConfigBuilder
     {
         PlanValidator.Validate(plan);
         core?.Validate();
-        if (probePort is < 1024 or > 65535 || !SafeProbe(probeUser) || !SafeProbe(probePassword))
-            throw new ClientFault("INVALID_PLAN");
         if (string.IsNullOrWhiteSpace(outboundInterface) || outboundInterface.Length > 256
             || outboundInterface.Any(char.IsControl)) throw new ClientFault("INVALID_PLAN");
         var config = new
@@ -50,15 +48,7 @@ public static class XrayConfigBuilder
                         autoOutboundsInterface = outboundInterface
                     }
                 },
-                new
-                {
-                    tag = "probe", listen = "127.0.0.1", port = probePort, protocol = "http",
-                    settings = new
-                    {
-                        allowTransparent = false,
-                        accounts = new[] { new { user = probeUser, pass = probePassword } }
-                    }
-                }
+                ProbeInbound(probePort, probeUser, probePassword)
             },
             outbounds = new object[]
             {
@@ -69,6 +59,13 @@ public static class XrayConfigBuilder
             routing = new { domainStrategy = "AsIs", rules = XrayRouting.Build(plan, core?.CorePath) }
         };
         return JsonSerializer.Serialize(config);
+    }
+
+    internal static object ProbeInbound(int port, string user, string password)
+    {
+        if (port is < 1024 or > 65535 || !SafeProbe(user) || !SafeProbe(password)) throw new ClientFault("INVALID_PLAN");
+        return new { tag = "probe", listen = "127.0.0.1", port, protocol = "http",
+            settings = new { allowTransparent = false, accounts = new[] { new { user, pass = password } } } };
     }
 
     internal static bool SafeProbe(string value) => !string.IsNullOrWhiteSpace(value)

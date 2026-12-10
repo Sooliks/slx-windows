@@ -1,5 +1,27 @@
 # Verification — SLX Windows
 
+## Alpha.34 installed candidate, 2026-12-10
+
+The locked Windows verification ran 856 tests and one composite WPF test. On the installed
+candidate both isolated transport probes completed HTTPS. The packaged Codex backend reached
+HTTP 101 after the exact executable was included in the live application rules.
+
+Two concurrent Codex chats finished on each transport. Hysteria2 recorded three retries in
+each chat. The first XHTTP pair had zero retries, but two subsequent pairs recorded 2/3 and
+1/1. During a simultaneous comparison, the installed XHTTP pair recorded 4/4 retries, while
+both control chats using a separate Xray instance on the same subscription completed without
+retries. TUN and core generations stayed constant within each installed batch.
+
+On the same Windows PC, ExitLag 5.23.3 was removed with its vendor uninstaller while
+SLX retained its XHTTP session. The ExitLag service and network driver were verified absent.
+Across two pairs on XHTTP and two pairs on Hysteria2, all eight concurrent-chat responses
+completed with zero retries. The Codex log recorded one stream error at the intentional
+transport change between batches. The original Hysteria2 profile finished connected with
+protection active. This short comparison supports a local compatibility issue on this PC.
+
+The attempted host firewall simulation still allowed traffic, so it did not establish installed
+dual-outage acceptance. The hold decision is covered by regression tests.
+
 ## Alpha.33: fresh connection failures with an established stream (2026-11-12)
 
 STATUS: PARTIAL for installed acceptance. `pwsh -File scripts/verify.ps1` exited 0 with a locked restore,

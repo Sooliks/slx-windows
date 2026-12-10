@@ -46,7 +46,7 @@ public sealed class Alpha29RecoveryTests
         Assert.Null(PhysicalEgress.Choose([new(OutboundInterface.TunnelIdentity, "renamed", 32, 0)]));
     }
     [Fact]
-    public void RotationCannotRewriteTheFailedExecutionOrItsJournalEvent()
+    public async Task RotationCannotRewriteTheFailedExecutionOrItsJournalEvent()
     {
         var primary = CoreFixtures.Profile() with { Host = "1.1.1.1" };
         var alternate = CoreFixtures.Profile(CoreFixtures.Xhttp) with { Host = "1.1.1.1" };
@@ -56,7 +56,8 @@ public sealed class Alpha29RecoveryTests
         var history = new TunnelLifecycleJournal();
         history.Record(TunnelLifecycleOrigin.AutomaticRecovery, new(TunnelLifecycleScope.VpnCore, TunnelLifecycleReason.CoreFailure),
             TunnelLifecycleOutcome.Failed, "CORE_EXITED", started);
-        execution.Failed(); rotation.Advance("CORE_EXITED");
+        execution.Failed(); rotation.RecordFailure("CORE_EXITED");
+        await rotation.VerifyAlternateAsync((_, _) => Task.FromResult(true), _ => Task.FromResult(false), CancellationToken.None);
         var waiting = execution.Observe(rotation, now.AddSeconds(1));
         Assert.Null(waiting.Current); Assert.Equal("hysteria2", waiting.LastFailed!.Transport); Assert.Equal("vless-xhttp", waiting.Next!.Transport);
         execution.Starting(rotation, now.AddSeconds(2));

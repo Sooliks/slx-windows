@@ -3,14 +3,11 @@ using Slx.Client.Core;
 namespace Slx.Client.Service;
 
 /// <summary>
-/// The chosen server first, then its other transports. Two consecutive failed cycles on one transport move to
-/// the next one, round-robin. Only transports of the user's chosen server/location are ever candidates.
+/// Only a confirmed HTTPS observation may select a different transport of the chosen server/location.
 /// </summary>
 internal sealed class TransportRotation
 {
-    internal const int FailuresBeforeSwitch = 2;
     private IReadOnlyList<VpnProfile> candidates = [];
-    private int failures;
     internal int Index { get; private set; }
     internal int Count => candidates.Count;
     /// <summary>Consecutive failed cycles since the last working connection.</summary>
@@ -22,7 +19,7 @@ internal sealed class TransportRotation
     {
         ArgumentNullException.ThrowIfNull(pinned);
         candidates = Candidates(pinned);
-        Index = 0; failures = 0; Failures = 0; Reason = null;
+        Index = 0; Failures = 0; Reason = null;
     }
 
     /// <summary>Keeps the current transport when the same server is re-pinned or its applications change.</summary>
@@ -35,34 +32,37 @@ internal sealed class TransportRotation
         int index = Array.FindIndex(next, profile => profile.Id == current.Id);
         candidates = next;
         Index = index < 0 ? 0 : index;
-        if (index < 0) failures = 0;
+        if (index < 0) Failures = 0;
     }
 
-    internal void Clear() { candidates = []; Index = 0; failures = 0; Failures = 0; Reason = null; }
+    internal void Clear() { candidates = []; Index = 0; Failures = 0; Reason = null; }
 
-    /// <returns>True when this failure moved the rotation to another transport.</returns>
-    internal bool Failed(string reason)
+    internal void RecordFailure(string reason)
     {
         Reason = reason;
         Failures = Math.Min(Failures + 1, 9999);
-        if (++failures < FailuresBeforeSwitch || candidates.Count < 2) return false;
-        Index = (Index + 1) % candidates.Count;
-        failures = 0;
-        return true;
     }
 
-    /// <summary>A whole readiness budget already failed while the user waits: try the next transport now.</summary>
-    internal bool Advance(string reason)
+    internal async Task<FallbackDecision> VerifyAlternateAsync(Func<VpnProfile, CancellationToken, Task<bool>> probe,
+        Func<CancellationToken, Task<bool>> currentRecovered, CancellationToken token)
     {
-        Reason = reason;
-        Failures = Math.Min(Failures + 1, 9999);
-        failures = 0;
-        if (candidates.Count < 2) return false;
-        Index = (Index + 1) % candidates.Count;
-        return true;
+        token.ThrowIfCancellationRequested();
+        for (int offset = 1; offset < Count; offset++)
+        {
+            int candidate = (Index + offset) % Count;
+            bool ready = await probe(candidates[candidate], token);
+            token.ThrowIfCancellationRequested();
+            if (!ready) continue;
+            bool recovered = await currentRecovered(token);
+            token.ThrowIfCancellationRequested();
+            if (recovered) return FallbackDecision.CurrentRecovered;
+            Index = candidate;
+            return FallbackDecision.Switch;
+        }
+        return FallbackDecision.Hold;
     }
 
-    internal void Succeeded() { failures = 0; Failures = 0; }
+    internal void Succeeded() { Failures = 0; }
 
     private static VpnProfile[] Candidates(ConnectPlan plan)
     {
@@ -74,3 +74,5 @@ internal sealed class TransportRotation
     internal ConnectionAttemptObservation? Observe(DateTimeOffset at) => candidates.Count == 0 ? null
         : new(Current.Name, TransportAlternates.Label(Current), Index + 1, candidates.Count, Failures + 1, Reason, at);
 }
+
+internal enum FallbackDecision { Hold, CurrentRecovered, Switch }

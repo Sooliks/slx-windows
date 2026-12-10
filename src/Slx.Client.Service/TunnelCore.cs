@@ -72,8 +72,7 @@ internal sealed partial class TunnelEngine
         // every recovery, including repeated failures, without mistaking a remote VPN fault for a front fault.
         await CheckFrontControlAsync(cancellationToken);
         await CoreRecoveryAttempt.RunAsync(StopCoreAsync, token => StartCoreAsync(executable, token),
-            token => LocalProbe.WaitAsync(probe.Port, probe.User, probe.Password, () => !front.HasExited && CoreAlive,
-                token, TimeSpan.FromSeconds(15)), CheckCoreRecoveryRoutesAsync,
+            token => WaitForVpnAsync(front, executable, TunnelPhase.Reconnecting, token), CheckCoreRecoveryRoutesAsync,
             () => coreRecovery.RequireFull(TunnelLifecycleReason.TrafficRouteFailed),
             () => !front.HasExited && CoreAlive && ownedAdapterId is not null && LocalProbe.TunnelReady(ownedAdapterId),
             () =>
@@ -90,7 +89,7 @@ internal sealed partial class TunnelEngine
     {
         transportExecution.Failed();
         await BackgroundCleanup.TryAsync(StopCoreAsync);
-        rotation.Failed(code);
+        rotation.RecordFailure(code);
         PublishAttempt();
         ScheduleRecovery(code);
     }
@@ -107,7 +106,7 @@ internal sealed partial class TunnelEngine
             transportExecution.Failed();
             await BackgroundCleanup.TryAsync(StopCoreAsync);
             if (!desiredConnected) return;
-            rotation.Failed("CORE_EXITED");
+            rotation.RecordFailure("CORE_EXITED");
             PublishAttempt();
             ScheduleRecovery("CORE_EXITED");
         }

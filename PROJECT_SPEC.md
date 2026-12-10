@@ -1,6 +1,6 @@
 # SLX Windows
 
-Version: 0.1.0-alpha.33. STATUS: PARTIAL until required Windows acceptance passes.
+Version: 0.1.0-alpha.34. STATUS: PARTIAL until required Windows acceptance passes.
 
 Owner authorized the separate public Sooliks/slx-windows repository, source push, unsigned build and GitHub Release assets.
 Desktop: C#/.NET 10 LTS, WPF + MVVM, RU/EN resources; native SLX olive/lime and Terminal themes.
@@ -12,6 +12,15 @@ Data: DPAPI CurrentUser, user settings under LocalAppData; typed SID-authorized 
 Import accepts only explicit SLX HTTPS subscription URLs. A Happ-bound link needs the official website transfer.
 Separate source history: no website/server history, env, database, real tokens or actual client profiles.
 Source <=200 nonblank lines; preserve SLX tokens; real statuses and recovery, no mock production features.
+
+## Alpha.34 — verify the alternate before switching
+
+After confirmed remote failure a healthy local tunnel stays in Checking while the service tests
+the other transports from the pinned plan. A switch requires HTTPS through the candidate and a
+failed recheck of the active path. When every path fails the service keeps the existing core and
+continues checking. A successful fresh session on the same transport can repair a stuck core.
+The same alternate check applies during initial connection and recovery.
+The Codex / ChatGPT application group also includes the registered Codex package's bundled backend.
 
 ## Alpha.33 — preserve established traffic during fresh-connection failures
 

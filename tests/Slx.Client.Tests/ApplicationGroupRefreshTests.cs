@@ -11,6 +11,34 @@ public sealed class ApplicationGroupRefreshTests : IDisposable
         "WindowsApps", "OpenAI.Codex_removed-fixture", "app", "ChatGPT.exe");
     private static string RemovedHelper => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "OpenAI", "Codex", "bin", "removed-fixture", "CODEX.EXE");
+    [Fact]
+    public void PackageMembersFollowTheExactExistingCliWithinTheLauncherPackage()
+    {
+        var launcher = Create("app", "ChatGPT.exe");
+        Create(Path.Combine("app", "unrelated"), "codex.exe");
+        Assert.Equal([launcher], ApplicationGroups.PackageMembers(launcher));
+        var cli = Create(Path.Combine("app", "resources"), "codex.exe");
+        Assert.Equal([launcher, cli], ApplicationGroups.PackageMembers(launcher));
+        File.Delete(cli);
+        Assert.Equal([launcher], ApplicationGroups.PackageMembers(launcher));
+    }
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void PackagedCliFollowsTheRegisteredLauncherAcrossUpdates(bool enabled)
+    {
+        var oldCli = Path.Combine(Path.GetDirectoryName(RemovedPackage)!, "resources", "codex.exe");
+        var manual = new AppRule(Guid.NewGuid(), "codex.exe", oldCli, enabled);
+        var current = Create("next", "ChatGPT.exe");
+        var result = Assert.Single(ApplicationGroups.Refresh([manual], _ => [current]));
+        Assert.Equal(current, result.ExecutablePath);
+        Assert.Equal(manual.Id, result.Id);
+        Assert.Equal(enabled, result.Enabled);
+        Assert.False(ApplicationGroups.NeedsRefresh(manual with
+        {
+            ExecutablePath = Path.Combine(Path.GetDirectoryName(RemovedPackage)!, "unrelated", "codex.exe")
+        }));
+    }
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

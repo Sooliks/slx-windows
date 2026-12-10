@@ -62,41 +62,47 @@ public sealed class TransportFallbackTests
     }
 
     [Fact]
-    public void TwoFailedCyclesSwitchTransportRoundRobinAndSuccessResetsTheCount()
+    public async Task VerifiedTransportSwitchesRoundRobinAndSuccessResetsTheCount()
     {
         var rotation = new TransportRotation();
         var reality = CoreFixtures.Profile(CoreFixtures.Reality);
         var xhttp = CoreFixtures.Profile(CoreFixtures.Xhttp);
         rotation.Reset(CoreFixtures.Plan() with { Alternates = [reality, xhttp] });
         Assert.Equal("hysteria2", TransportAlternates.Label(rotation.Current));
-        Assert.False(rotation.Failed("HEALTH_PROBE_FAILED"));
+        Task<FallbackDecision> verify() => rotation.VerifyAlternateAsync((_, _) => Task.FromResult(true),
+            _ => Task.FromResult(false), CancellationToken.None);
+        rotation.RecordFailure("HEALTH_PROBE_FAILED");
         Assert.Equal(0, rotation.Index);
-        Assert.True(rotation.Failed("VPN_PROBE_FAILED"));
+        rotation.RecordFailure("VPN_PROBE_FAILED");
+        Assert.Equal(FallbackDecision.Switch, await verify());
         Assert.Same(reality, rotation.Current);
         var observed = rotation.Observe(DateTimeOffset.UnixEpoch)!;
         Assert.Equal(("vless-reality", 2, 3, 3, "VPN_PROBE_FAILED"),
             (observed.Transport, observed.TransportIndex, observed.TransportCount, observed.Attempt, observed.Reason));
         rotation.Succeeded();
-        Assert.False(rotation.Failed("HEALTH_PROBE_FAILED"));
+        Assert.Equal(0, rotation.Failures);
+        rotation.RecordFailure("HEALTH_PROBE_FAILED");
         Assert.Same(reality, rotation.Current);
-        Assert.True(rotation.Failed("HEALTH_PROBE_FAILED"));
+        Assert.Equal(FallbackDecision.Switch, await verify());
         Assert.Same(xhttp, rotation.Current);
-        Assert.True(rotation.Advance("VPN_PROBE_FAILED"));
+        Assert.Equal(FallbackDecision.Switch, await verify());
         Assert.Equal(0, rotation.Index);
     }
 
     [Fact]
-    public void SingleTransportNeverSwitchesAndRepinningKeepsTheWorkingTransport()
+    public async Task SingleTransportNeverSwitchesAndRepinningKeepsTheWorkingTransport()
     {
         var rotation = new TransportRotation();
         rotation.Reset(CoreFixtures.Plan());
-        for (int index = 0; index < 5; index++) Assert.False(rotation.Failed("VPN_PROBE_FAILED"));
-        Assert.False(rotation.Advance("VPN_PROBE_FAILED"));
+        Task<FallbackDecision> verify() => rotation.VerifyAlternateAsync((_, _) => Task.FromResult(true),
+            _ => Task.FromResult(false), CancellationToken.None);
+        for (int index = 0; index < 5; index++) rotation.RecordFailure("VPN_PROBE_FAILED");
+        Assert.Equal(FallbackDecision.Hold, await verify());
         Assert.Equal(0, rotation.Index);
         var reality = CoreFixtures.Profile(CoreFixtures.Reality);
         var plan = CoreFixtures.Plan() with { Alternates = [reality] };
         rotation.Reset(plan);
-        rotation.Advance("VPN_PROBE_FAILED");
+        Assert.Equal(FallbackDecision.Switch, await verify());
         rotation.Ensure(plan with { Alternates = [reality with { Host = "93.184.216.36" }] });
         Assert.Equal(1, rotation.Index);
         rotation.Ensure(plan with { Profile = reality, Alternates = null });
