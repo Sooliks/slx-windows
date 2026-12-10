@@ -1,5 +1,30 @@
 # Verification — SLX Windows
 
+## Alpha.35 recovery after a failed restart
+
+An alpha.34 incident after an automatic transport change left the TUN at generation 5
+while the core went from generation 9 to 22. Successive readiness timeouts started new
+serving cores. The retry now probes the pinned paths before starting another serving core.
+Tests cover both paths down, either path working, and cancellation before committing a switch.
+
+On installed alpha.34 a temporary host route interrupted both transports on the physical
+adapter. Independent HTTPS checks failed on both. The client entered Checking and kept
+protection active at TUN generation 5 and core generation 23. HTTPS recovered on XHTTP
+after removal of the temporary route with both generations unchanged.
+
+The installed alpha.34 accepted concurrent browser transfers through the verified Amsterdam
+exit on each transport (64 MiB down and 16 MiB up). In a longer XHTTP test one 8 MiB request
+hit the harness's eight-second deadline; 192 MiB downloaded and 128 MiB uploaded. All
+parallel short requests succeeded, with no change to the serving core. This did not reproduce
+the field outage or establish its initial cause.
+
+The alpha.35 candidate upgraded the installed alpha.34 and restored protected Hysteria2.
+With both HTTPS paths blocked on this PC, a requested core reconnect failed its readiness
+check. Ten subsequent observations found no new serving core. After route removal, exactly
+one serving core started and actual HTTPS succeeded in about six seconds. TUN generation
+stayed at 1 and protection remained active. Release build and locked verification passed
+860 unit tests and one composite WPF test.
+
 ## Alpha.34 installed candidate, 2026-12-10
 
 The locked Windows verification ran 856 tests and one composite WPF test. On the installed
@@ -19,8 +44,8 @@ completed with zero retries. The Codex log recorded one stream error at the inte
 transport change between batches. The original Hysteria2 profile finished connected with
 protection active. This short comparison supports a local compatibility issue on this PC.
 
-The attempted host firewall simulation still allowed traffic, so it did not establish installed
-dual-outage acceptance. The hold decision is covered by regression tests.
+The first host firewall simulation still allowed traffic. The later physical-adapter test
+above exercised the installed dual-outage hold.
 
 ## Alpha.33: fresh connection failures with an established stream (2026-11-12)
 

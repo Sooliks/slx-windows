@@ -1,6 +1,6 @@
 # SLX Windows
 
-Version: 0.1.0-alpha.34. STATUS: PARTIAL until required Windows acceptance passes.
+Version: 0.1.0-alpha.35. STATUS: PARTIAL until required Windows acceptance passes.
 
 Owner authorized the separate public Sooliks/slx-windows repository, source push, unsigned build and GitHub Release assets.
 Desktop: C#/.NET 10 LTS, WPF + MVVM, RU/EN resources; native SLX olive/lime and Terminal themes.
@@ -12,6 +12,12 @@ Data: DPAPI CurrentUser, user settings under LocalAppData; typed SID-authorized 
 Import accepts only explicit SLX HTTPS subscription URLs. A Happ-bound link needs the official website transfer.
 Separate source history: no website/server history, env, database, real tokens or actual client profiles.
 Source <=200 nonblank lines; preserve SLX tokens; real statuses and recovery, no mock production features.
+
+## Alpha.35 — confirm reachability after a failed core restart
+
+After a core-only recovery fails its HTTPS check and releases its core, automatic retries
+verify HTTPS on the last transport and then its alternates before starting another working core.
+An unsuccessful preflight preserves the TUN and blocking policy and schedules another check.
 
 ## Alpha.34 — verify the alternate before switching
 

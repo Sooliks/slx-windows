@@ -28,6 +28,20 @@ internal sealed partial class TunnelEngine
         cancellationToken.ThrowIfCancellationRequested();
         // A request/restore origin belongs to this attempt, including cancellation, not a later unrelated failure.
         recoveryOrigin = TunnelLifecycleOrigin.AutomaticRecovery;
+        if (origin == TunnelLifecycleOrigin.AutomaticRecovery && decision.Scope == TunnelLifecycleScope.VpnCore
+            && decision.Reason == TunnelLifecycleReason.HealthProbeFailed && !CoreAlive && rotation.Count > 0
+            && state is { Phase: TunnelPhase.Reconnecting, Code: "VPN_PROBE_FAILED", ProtectionActive: true })
+        {
+            await CheckFrontControlAsync(cancellationToken);
+            await CheckCoreRecoveryRoutesAsync(cancellationToken);
+            string executable = RuntimeTrust.Verify();
+            if (!await rotation.VerifyRestartAsync((profile, token) =>
+                AlternateTransportProbe.CheckAsync(executable, profile, token), cancellationToken))
+            {
+                ScheduleRecovery("VPN_PROBE_FAILED");
+                return new("VPN_PROBE_FAILED");
+            }
+        }
         state = state with { Phase = TunnelPhase.Reconnecting, ObservedAt = DateTimeOffset.UtcNow,
             ProbePassed = false, ProtectionActive = protectionActive };
         var attemptedTransport = rotation.Count > 0 ? TransportExecution.Candidate(rotation, DateTimeOffset.UtcNow) : null;

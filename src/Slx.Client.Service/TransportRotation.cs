@@ -64,6 +64,17 @@ internal sealed class TransportRotation
 
     internal void Succeeded() { Failures = 0; }
 
+    // The failed core has already stopped. Probe the last transport first, then its pinned alternates.
+    internal async Task<bool> VerifyRestartAsync(Func<VpnProfile, CancellationToken, Task<bool>> probe,
+        CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        bool ready = await probe(Current, token);
+        token.ThrowIfCancellationRequested();
+        if (ready) return true;
+        return await VerifyAlternateAsync(probe, _ => Task.FromResult(false), token) == FallbackDecision.Switch;
+    }
+
     private static VpnProfile[] Candidates(ConnectPlan plan)
     {
         var list = new List<VpnProfile> { plan.Profile };

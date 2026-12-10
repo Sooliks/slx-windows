@@ -72,4 +72,43 @@ public sealed class VerifiedFallbackTests
             (_, _) => { stop.Cancel(); return Task.FromResult(true); }, _ => Task.FromResult(false), stop.Token));
         Assert.Equal(0, rotation.Index);
     }
+
+    [Theory]
+    [InlineData(false, false, false, 0, 2)]
+    [InlineData(true, false, true, 0, 1)]
+    [InlineData(false, true, true, 1, 2)]
+    public async Task RetryAfterCoreLossRequiresReachableTransport(bool currentWorks, bool otherWorks,
+        bool expectedReady, int expectedIndex, int expectedChecks)
+    {
+        var plan = CoreFixtures.Plan();
+        var rotation = new TransportRotation();
+        var alternate = CoreFixtures.Profile(CoreFixtures.Xhttp);
+        rotation.Reset(plan with { Alternates = [alternate] });
+        var checkedProfiles = new List<VpnProfile>();
+        var ready = await rotation.VerifyRestartAsync((candidate, _) =>
+        {
+            checkedProfiles.Add(candidate);
+            return Task.FromResult(candidate == plan.Profile ? currentWorks : otherWorks);
+        }, CancellationToken.None);
+        Assert.Equal(expectedReady, ready);
+        Assert.Equal(expectedIndex, rotation.Index);
+        Assert.Equal(expectedChecks, checkedProfiles.Count);
+        Assert.Same(plan.Profile, checkedProfiles[0]);
+    }
+
+    [Fact]
+    public async Task StopDuringRetryCannotSelectAnAlternate()
+    {
+        using var stop = new CancellationTokenSource();
+        var plan = CoreFixtures.Plan();
+        var rotation = new TransportRotation();
+        rotation.Reset(plan with { Alternates = [CoreFixtures.Profile(CoreFixtures.Xhttp)] });
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => rotation.VerifyRestartAsync((candidate, _) =>
+        {
+            if (candidate == plan.Profile) return Task.FromResult(false);
+            stop.Cancel();
+            return Task.FromResult(true);
+        }, stop.Token));
+        Assert.Equal(0, rotation.Index);
+    }
 }
