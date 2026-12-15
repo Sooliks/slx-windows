@@ -1,5 +1,12 @@
 # Verification — SLX Windows
 
+## Alpha.37 — 2026-12-15
+
+- Local Release verification, `pwsh -NoProfile -File ./scripts/verify.ps1` exit 0. Locked restore, zero build errors or warnings, 884 tests and the WPF scenario, no skips. Earlier the startup cancellation fixture caught an inline cancellation race. Clearing the operation owner before cancellation fixed it and the same check passed.
+- New synthetic WPF checks cover 940/1200 DIP layouts, shortcut isolation while a modal is open, folding, search reset, section jumps, import rejection, cancellation, late response, network error and success. Additional cases cover empty vs cached discovery, a scan ignoring cancellation, report number visibility, monotonic download progress, stale installer admission, connection status expiry, fallback protocol and delayed reconnect replies.
+- Node release policy checks (25) and runtime-input checks (18) passed. Base for changed sources is published v0.1.0-alpha.36 at 2002e5d542f8a81f2dd12a884c3d79c7d1480271.
+- Fresh synthetic renders inspected in four themes, including loading, invalid input, receipt, narrow navigation, settings, update and reconnect states. The hidden fixtures do not use the clipboard, change a real subscription or simulate successful real TUN traffic. System acceptance from .36 remains outstanding.
+
 ## Alpha.36 — 2026-12-15
 
 - Before implementation: scripts/verify.ps1 exit 0 on .35 (860 logic/native contract tests and the WPF suite). The new ApplicationUpgradeTests reproduced nine failures on the old resolver.

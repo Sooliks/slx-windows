@@ -21,6 +21,7 @@ public sealed partial class MainViewModel
     public AsyncRelayCommand CheckToolsCommand { get; private set; } = null!;
     public string ReportPreview => preview ?? "";
     public string ReportResult => reportNotice is null ? "" : Text.Catalog[reportNotice] + (receipt is null ? "" : "  " + receipt);
+    public bool HasReceipt => receipt is not null;
     public bool HasReportResult => reportNotice is not null;
     public bool HasReportPreview => preview is not null;
     public bool CanPrepareReport => saved is not null && preview is null;
@@ -90,7 +91,7 @@ public sealed partial class MainViewModel
     private void NotifyReport()
     {
         Updates.RefreshInstallAvailability();
-        OnPropertyChanged(nameof(ReportPreview)); OnPropertyChanged(nameof(HasReportPreview));
+        OnPropertyChanged(nameof(HasReceipt)); OnPropertyChanged(nameof(ReportPreview)); OnPropertyChanged(nameof(HasReportPreview));
         OnPropertyChanged(nameof(ReportResult)); OnPropertyChanged(nameof(HasReportResult)); OnPropertyChanged(nameof(CanPrepareReport));
     }
     internal Func<string, CancellationToken, Task<string>>? SubmitOverride { get; set; }

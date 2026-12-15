@@ -59,6 +59,7 @@ internal static class UpdatePresentationChecks
             Assert.False(banner.IsVisible); Assert.False(pending.Task.IsCompleted); Assert.False(downloadCancellation.IsCancellationRequested);
             Assert.Equal(originalConnect, Bounds(connect, window)); Assert.Equal(originalSubscription, Bounds(subscription, window));
             reporter.Report(48); Sta.Pump(); Assert.Equal(48, updates.Progress);
+            reporter.Report(17); Sta.Pump(); Assert.Equal(48, updates.Progress);
             model.Page = "settings"; Sta.Pump();
             var downloadSettings = Sta.Descendants<UpdateSettings>(window).Single(); downloadSettings.BringIntoView(); Sta.Pump();
             Assert.Contains(Sta.Descendants<TextBlock>(downloadSettings), block => block.IsVisible && block.Text == updates.ProgressText);

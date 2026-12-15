@@ -2,6 +2,12 @@ using Slx.Client.Core;
 namespace Slx.Client.Desktop.ViewModels;
 public sealed partial class MainViewModel
 {
+    internal void RefreshElapsed()
+    {
+        if (disposed || !HasConnectionFacts) return;
+        ExpireObservation(Environment.TickCount64);
+        if (HasConnectionFacts) OnPropertyChanged(nameof(ConnectionDuration));
+    }
     public bool HasConnectionFacts => status?.ConnectedAt != null && (IsConnected
         || statusFresh && status.Phase == TunnelPhase.Checking && status.ProtectionActive);
     public bool HasActiveProtocol => HasConnectionFacts && ActiveProtocol.Length > 0;
@@ -19,6 +25,13 @@ public sealed partial class MainViewModel
         get
         {
             if(!HasConnectionFacts)return "";
+            // The chosen profile can differ from a healthy fallback. Never label a next candidate as active.
+            if (status?.TransportExecution is { } executed)
+                return executed.Current?.Transport switch
+                {
+                    "hysteria2" => "Hysteria2", "vless-xhttp" => "VLESS XHTTP",
+                    "vless-reality" => "VLESS Reality", _ => ""
+                };
             var profile=Profiles.FirstOrDefault(item=>item.Name==status?.ProfileName);
             return profile?.Kind switch{"hysteria2"=>"Hysteria2","vless"=>"VLESS",_=>""};
         }

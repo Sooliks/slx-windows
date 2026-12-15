@@ -7,8 +7,8 @@ public sealed partial class MainViewModel
     private bool startupRefreshStarted, subscriptionRefreshing, startupRefreshFailed, startupRefreshFinished;
     internal Func<string, CancellationToken, Task<SubscriptionSnapshot>>? StartupFetchOverride { get; set; }
     internal TimeSpan StartupRefreshBudget { get; set; } = TimeSpan.FromSeconds(20);
-    public bool IsSubscriptionRefreshing { get => subscriptionRefreshing; private set { if (SetProperty(ref subscriptionRefreshing, value)) OnPropertyChanged(nameof(SubscriptionRefreshHint)); } }
-    public string SubscriptionRefreshHint => Text.Catalog[IsSubscriptionRefreshing ? "RefreshingProfiles" : startupRefreshFailed ? "CachedProfiles" : "ProfilesAutoRefresh"];
+    public bool IsSubscriptionRefreshing { get => subscriptionRefreshing; private set { if (SetProperty(ref subscriptionRefreshing, value)) { OnPropertyChanged(nameof(SubscriptionRefreshHint)); OnPropertyChanged(nameof(IsRefreshingNow)); } } }
+    public string SubscriptionRefreshHint => Text.Catalog[subscriptionOperation != null && !ImportVisible ? "ManualRefresh" : IsSubscriptionRefreshing ? "RefreshingProfiles" : startupRefreshFailed ? "CachedProfiles" : "ProfilesAutoRefresh"];
     internal async Task RefreshOnStartupAsync()
     {
         if (startupRefreshStarted || disposed) return;
@@ -21,8 +21,9 @@ public sealed partial class MainViewModel
         IsSubscriptionRefreshing = true;
         try
         {
-            var snapshot = StartupFetchOverride != null ? await StartupFetchOverride(source.Url, budget.Token)
-                : await subscriptions.FetchAsync(source.Url, store.GetOrCreateInstallationId(), Text.Catalog.Language, budget.Token);
+            var read = StartupFetchOverride != null ? StartupFetchOverride(source.Url, budget.Token)
+                : subscriptions.FetchAsync(source.Url, store.GetOrCreateInstallationId(), Text.Catalog.Language, budget.Token);
+            var snapshot = await read.WaitAsync(budget.Token);
             if (disposed || !ReferenceEquals(saved, source)) return;
             if (budget.IsCancellationRequested || IsBusy || IsTunnelActive)
             {
@@ -41,7 +42,14 @@ public sealed partial class MainViewModel
             await TryStartupConnectionAsync();
         }
     }
-    private void CancelStartupRefresh() { CancelStartupConnection(); startupRefresh?.Cancel(); startupRefresh = null; }
+    private void CancelStartupRefresh()
+    {
+        CancelStartupConnection();
+        // WaitAsync can run cancellation continuations inline. Relinquish ownership before signalling.
+        var cancelled = startupRefresh;
+        startupRefresh = null;
+        cancelled?.Cancel();
+    }
     private void ApplySubscription(string url, SubscriptionSnapshot snapshot)
     {
         var next = new StoredSubscription(url, snapshot);

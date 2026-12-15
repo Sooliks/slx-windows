@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?><root>
 <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader><resheader name="version"><value>2.0</value></resheader>
+<data name="FoldMenu" xml:space="preserve"><value>Collapse menu · Ctrl+B</value></data>
+<data name="ExpandMenu" xml:space="preserve"><value>Expand menu · Ctrl+B</value></data>
+<data name="MenuAccount" xml:space="preserve"><value>My account</value></data>
+<data name="MenuSource" xml:space="preserve"><value>Source code</value></data>
 <data name="NavConnection" xml:space="preserve"><value>Connection</value></data>
 <data name="NavApplications" xml:space="preserve"><value>Applications</value></data>
 <data name="NavSettings" xml:space="preserve"><value>Settings</value></data>
@@ -10,8 +14,7 @@
 <data name="WindowMaximize" xml:space="preserve"><value>Maximize</value></data>
 <data name="WindowRestore" xml:space="preserve"><value>Restore</value></data>
 <data name="WindowClose" xml:space="preserve"><value>Close window</value></data>
-<data name="Eyebrow" xml:space="preserve"><value>SLX VPN / WINDOWS</value></data>
-<data name="ConnectionTitle" xml:space="preserve"><value>Your connection.</value></data>
+<data name="ConnectionTitle" xml:space="preserve"><value>Your connection</value></data>
 <data name="ConnectionSubtitle" xml:space="preserve"><value>A private route for the apps you choose.</value></data>
 <data name="NotConnected" xml:space="preserve"><value>VPN is off</value></data>
 <data name="Connected" xml:space="preserve"><value>VPN is connected</value></data>
@@ -28,7 +31,7 @@
 <data name="Disconnect" xml:space="preserve"><value>Disconnect</value></data>
 <data name="Reconnect" xml:space="preserve"><value>Reconnect</value></data>
 <data name="ImportTitle" xml:space="preserve"><value>Add your SLX subscription</value></data>
-<data name="ImportDescription" xml:space="preserve"><value>Copy your personal connection link from your SLX account. Importing links this Windows installation to the device.</value></data>
+<data name="ImportDescription" xml:space="preserve"><value>Paste your personal link from your SLX account. Verification binds it to this installation.</value></data>
 <data name="ImportButton" xml:space="preserve"><value>Add subscription</value></data>
 <data name="ReplaceSubscription" xml:space="preserve"><value>Replace link</value></data>
 <data name="ImportAction" xml:space="preserve"><value>Import</value></data>
@@ -55,11 +58,11 @@
 <data name="NoAppsTitle" xml:space="preserve"><value>Choose your first app</value></data>
 <data name="NoAppsDescription" xml:space="preserve"><value>Add a browser, messenger or another .exe. Nothing is selected automatically.</value></data>
 <data name="ManageApps" xml:space="preserve"><value>Choose applications</value></data>
-<data name="AppsTitle" xml:space="preserve"><value>Only what you choose.</value></data>
-<data name="AppsSubtitle" xml:space="preserve"><value>Turn VPN on for specific apps. Your list stays on this computer.</value></data>
+<data name="AppsTitle" xml:space="preserve"><value>VPN apps</value></data>
+<data name="AppsSubtitle" xml:space="preserve"><value>Add an app from the library or select its .exe file.</value></data>
 <data name="AddExecutable" xml:space="preserve"><value>Add .exe</value></data>
 <data name="RunningApps" xml:space="preserve"><value>Running apps</value></data>
-<data name="SearchApps" xml:space="preserve"><value>Search apps</value></data>
+<data name="SearchApps" xml:space="preserve"><value>Filter your added apps</value></data>
 <data name="RemoveApp" xml:space="preserve"><value>Remove from list</value></data>
 <data name="RouteApp" xml:space="preserve"><value>Route this app through VPN</value></data>
 <data name="NoSearchResults" xml:space="preserve"><value>No matching apps.</value></data>
@@ -70,7 +73,7 @@
 <data name="DiscoveryDescription" xml:space="preserve"><value>Available running apps in this Windows session. You can also select an .exe file.</value></data>
 <data name="Add" xml:space="preserve"><value>Add</value></data>
 <data name="NothingRunning" xml:space="preserve"><value>No suitable running apps found. Select an .exe instead.</value></data>
-<data name="SettingsTitle" xml:space="preserve"><value>Make yourself at home.</value></data>
+<data name="SettingsTitle" xml:space="preserve"><value>SLX settings</value></data>
 <data name="SettingsSubtitle" xml:space="preserve"><value>Changes to appearance do not interrupt your VPN.</value></data>
 <data name="Appearance" xml:space="preserve"><value>Appearance</value></data>
 <data name="Language" xml:space="preserve"><value>Language</value></data>
@@ -88,8 +91,8 @@
 <data name="RemoveSubscription" xml:space="preserve"><value>Remove saved subscription</value></data>
 <data name="RemoveConfirm" xml:space="preserve"><value>Remove this link from this computer? This does not revoke the device in your account.</value></data>
 <data name="ConfirmRemove" xml:space="preserve"><value>Remove link</value></data>
-<data name="HelpTitle" xml:space="preserve"><value>Here to help.</value></data>
-<data name="HelpSubtitle" xml:space="preserve"><value>A few simple steps if something is not loading.</value></data>
+<data name="HelpTitle" xml:space="preserve"><value>Diagnostics and support</value></data>
+<data name="HelpSubtitle" xml:space="preserve"><value>Check your connection or send a problem report.</value></data>
 <data name="HelpReconnectTitle" xml:space="preserve"><value>Connected, but no traffic?</value></data>
 <data name="HelpReconnectBody" xml:space="preserve"><value>Reconnect in SLX. If that does not help, refresh your subscription and try the alternative connection method in Settings.</value></data>
 <data name="HelpAppsTitle" xml:space="preserve"><value>An app still uses the old route?</value></data>
@@ -107,7 +110,7 @@
 <data name="FaultDeviceBound" xml:space="preserve"><value>This link is already linked to another installation. Open your account to transfer it or add a Windows device.</value></data>
 <data name="FaultAccess" xml:space="preserve"><value>Access is unavailable, expired or linked to another installation. Open your account to check access or transfer a Happ connection.</value></data>
 <data name="FaultUrl" xml:space="preserve"><value>Enter a full HTTPS subscription link from slxvpn.com.</value></data>
-<data name="FaultNetwork" xml:space="preserve"><value>Could not reach SLX. Check your internet connection and retry. Your previous subscription is saved.</value></data>
+<data name="FaultNetwork" xml:space="preserve"><value>SLX could not be reached. Check the network and retry with the same link.</value></data>
 <data name="FaultSubscription" xml:space="preserve"><value>SLX could not read this subscription. Refresh it in your account or contact support.</value></data>
 <data name="FaultProfile" xml:space="preserve"><value>This connection method is not supported by this version.</value></data>
 <data name="FaultStorage" xml:space="preserve"><value>Windows could not open protected settings. Check your Windows account or contact support.</value></data>
@@ -138,9 +141,9 @@
 <data name="ServiceUnknownHelp" xml:space="preserve"><value>No reply in time. Disconnect requests VPN shutdown and removal of its traffic protection.</value></data>
 <data name="ExitUnknownBody" xml:space="preserve"><value>SLX could not confirm that the VPN stopped. It may still be running. You can cancel and retry, or close only this app without claiming the VPN is off.</value></data>
  <data name="QuickApps" xml:space="preserve"><value>Application library</value></data>
- <data name="QuickAppsHint" xml:space="preserve"><value>Add detected apps right away. For other apps, choose their .exe.</value></data>
+ <data name="QuickAppsHint" xml:space="preserve"><value>The list of apps stays on this computer.</value></data>
  <data name="RefreshApps" xml:space="preserve"><value>Refresh list</value></data>
- <data name="FindRunningApp" xml:space="preserve"><value>Find an app</value></data>
+ <data name="FindRunningApp" xml:space="preserve"><value>Search the library</value></data>
  <data name="FindingApps" xml:space="preserve"><value>Finding apps on this computer…</value></data>
  <data name="QuickAppsEmpty" xml:space="preserve"><value>No matches in the available list. Try another name or choose the .exe manually.</value></data>
  <data name="AddedApps" xml:space="preserve"><value>Added to SLX</value></data>
@@ -191,7 +194,7 @@
 <data name="CurrentPage" xml:space="preserve"><value>Current page</value></data>
 <data name="StatusOperationUnconfirmed" xml:space="preserve"><value>Action not completed. Checking the connection state.</value></data>
 <data name="AutoConnectStartup" xml:space="preserve"><value>Connect VPN when SLX starts with Windows</value></data>
-<data name="AutoConnectStartupHint" xml:space="preserve"><value>SLX waits for its service and saved subscription, then connects. A manual disconnect prevents another automatic attempt.</value></data>
+<data name="AutoConnectStartupHint" xml:space="preserve"><value>Requires launch at sign-in and a saved subscription. Disconnecting manually prevents another automatic attempt.</value></data>
 <data name="AutoConnectNetworkWait" xml:space="preserve"><value>Automatic connection is waiting for an available network. Check your internet connection if the wait continues.</value></data>
 <data name="StatusPreparing" xml:space="preserve"><value>Preparing the connection</value></data>
 <data name="ServiceStartupHelp" xml:space="preserve"><value>Windows is still preparing the network. SLX will check its service automatically. If the wait continues, open Help.</value></data>
@@ -246,4 +249,17 @@
 <data name="LiveFirst" xml:space="preserve"><value>Add your subscription link to set up VPN on this computer.</value></data>
 <data name="LiveUnprotected" xml:space="preserve"><value>The service has not confirmed that traffic will be blocked if the VPN drops.</value></data>
 <data name="ReadyProfile" xml:space="preserve"><value>Selected route</value></data>
+<data name="ClearFilter" xml:space="preserve"><value>Clear search</value></data>
+<data name="ToAdded" xml:space="preserve"><value>My apps ↓</value></data>
+<data name="ToLibrary" xml:space="preserve"><value>Library ↑</value></data>
+<data name="GoUpdates" xml:space="preserve"><value>Updates ↓</value></data>
+<data name="GoSubscription" xml:space="preserve"><value>Subscription ↓</value></data>
+<data name="ReceiptCopy" xml:space="preserve"><value>Copy reference</value></data>
+<data name="ReceiptCopied" xml:space="preserve"><value>Report reference copied</value></data>
+<data name="WholeModeHint" xml:space="preserve"><value>Whole PC is selected. Choose Apps on the Connection page to use this list.</value></data>
+<data name="CheckingLink" xml:space="preserve"><value>Verifying your link and fetching settings…</value></data>
+<data name="GetLink" xml:space="preserve"><value>Get a link ↗</value></data>
+<data name="StoppedImport" xml:space="preserve"><value>Stopped waiting. The server may already have linked this device. Retry with the same link.</value></data>
+<data name="ManualRefresh" xml:space="preserve"><value>Refreshing subscription…</value></data>
+<data name="ConnectionCheckPending" xml:space="preserve"><value>Checking VPN status…</value></data>
 </root>

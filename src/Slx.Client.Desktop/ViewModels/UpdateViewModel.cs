@@ -68,6 +68,7 @@ public sealed partial class UpdateViewModel : ObservableObject, IDisposable
     public bool ShowBanner => offer != null && (!remindAfter.HasValue || remindAfter <= DateTimeOffset.UtcNow);
     public bool IsBusy => busy;
     public bool InstallerOpened => installerOpened;
+    public bool IsChecking => busy && stateKey == "UpdateChecking";
     public bool IsDownloading => busy && stateKey == "UpdateDownloading";
     public bool IsApplying => busy && !IsDownloading && stateKey != "UpdateChecking";
     public bool ConfirmationVisible => confirmationVisible;

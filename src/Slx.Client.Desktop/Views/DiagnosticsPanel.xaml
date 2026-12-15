@@ -13,15 +13,18 @@
    <ScrollViewer MaxHeight="182" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="12" Background="{DynamicResource ControlInset}" AutomationProperties.Name="{l:Tr ReportTitle}">
     <TextBlock Text="{Binding ReportPreview}" FontFamily="Consolas" FontSize="13" TextWrapping="Wrap"/>
    </ScrollViewer>
-   <WrapPanel Margin="0,12,0,0">
+   <WrapPanel Margin="0,12,0,0"><p:ActivityRing Margin="0,0,10,0" Visibility="{Binding SubmitReportCommand.IsRunning, Converter={StaticResource VisibleWhen}}"/>
     <Button Content="{l:Tr ReportSend}" Style="{StaticResource PrimaryButton}" Command="{Binding SubmitReportCommand}" Margin="0,0,10,0"/>
     <Button Content="{l:Tr ReportClose}" Command="{Binding CloseReportCommand}"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding SubmitReportCommand.IsRunning}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
    </WrapPanel>
   </StackPanel>
-  <TextBox Text="{Binding ReportResult, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" Visibility="{Binding HasReportResult, Converter={StaticResource VisibleWhen}}" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="{l:Tr DiagnosticsTitle}" Margin="0,10,0,0"/>
+  <DockPanel Visibility="{Binding HasReportResult, Converter={StaticResource VisibleWhen}}" Margin="0,10,0,0" p:Motion.Reveal="True">
+   <Button DockPanel.Dock="Right" Visibility="{Binding HasReceipt, Converter={StaticResource VisibleWhen}}" Content="{l:Tr ReceiptCopy}" Command="{Binding CopyReceiptCommand}" Margin="10,0,0,0"/>
+   <TextBox Text="{Binding ReportResult, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" Visibility="{Binding HasReportResult, Converter={StaticResource VisibleWhen}}" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="{l:Tr DiagnosticsTitle}"/>
+  </DockPanel>
   <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Margin="0,16,0,0" Padding="0,12,0,0">
    <StackPanel>
-    <DockPanel><Button DockPanel.Dock="Right" Content="{l:Tr ToolsCheck}" Command="{Binding CheckToolsCommand}" MinHeight="34" Padding="12,6"/><TextBlock Text="{l:Tr ToolsTitle}" Style="{StaticResource PanelTitle}" VerticalAlignment="Center"/></DockPanel>
+    <DockPanel><p:ActivityRing Margin="0,0,10,0" Visibility="{Binding CheckToolsCommand.IsRunning, Converter={StaticResource VisibleWhen}}"/><Button DockPanel.Dock="Right" Content="{l:Tr ToolsCheck}" Command="{Binding CheckToolsCommand}" MinHeight="34" Padding="12,6"/><TextBlock Text="{l:Tr ToolsTitle}" Style="{StaticResource PanelTitle}" VerticalAlignment="Center"/></DockPanel>
     <TextBlock Text="{Binding ToolsSummary}" Margin="0,8,0,4" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
     <TextBlock Text="{l:Tr ToolsHint}" Style="{StaticResource MutedText}"/>
    </StackPanel>

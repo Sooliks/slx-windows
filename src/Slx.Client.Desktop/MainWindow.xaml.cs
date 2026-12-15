@@ -18,12 +18,14 @@ public partial class MainWindow : Window
         if (renderOnly) Motion.Suppressed = true;
         InitializeComponent(); DataContext = model;
         SourceInitialized += (_, _) => { if (!renderOnly) tray = new TrayIcon(this, model); };
+        if (!renderOnly) Activated += (_, _) => model.ResumeObservation();
         Closing += ClosingWindow;
         Closed += (_, _) => { model.Updates.PropertyChanged -= UpdateChanged; tray?.Dispose(); model.Dispose(); };
         model.PropertyChanged += ModelChanged;
         model.Updates.PropertyChanged += UpdateChanged;
         PreviewKeyDown += (_, args) =>
         {
+            if (Navigation.TryShortcut(args.Key, Keyboard.Modifiers)) { args.Handled = true; return; }
             if (args.Key == Key.Escape && model.IsOverlayVisible)
             { model.CancelOverlayCommand.Execute(null); args.Handled = true; }
         };
@@ -42,7 +44,7 @@ public partial class MainWindow : Window
             AppContent.IsEnabled = !model.IsOverlayVisible;
             Dispatcher.InvokeAsync(() =>
             {
-                if (model.ImportVisible) ImportPanel.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+                if (model.ImportVisible) ImportPanel.FocusLink();
                 else if (model.IsOverlayVisible) MoveFocus(new TraversalRequest(FocusNavigationDirection.Last));
                 else AppContent.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
             }, DispatcherPriority.Input);

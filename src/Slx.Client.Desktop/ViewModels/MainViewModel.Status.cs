@@ -11,11 +11,36 @@ public sealed partial class MainViewModel
     private DateTimeOffset? serviceReadAt, controlOperationStartedAt;
     private string? pendingControlAction;
     private long? controlReconcileOwner;
+    private long acceptedTick;
+    internal void ExpireObservation(long tick)
+    {
+        // Elapsed read age matters after resume. ObservedAt describes a publication, not a read.
+        if (disposed || !statusFresh || tick - acceptedTick < PipeContract.ClientStatusTimeout.TotalMilliseconds + timer.Interval.TotalMilliseconds) return;
+        statusFresh = false;
+        lastServiceCode ??= "SERVICE_TIMEOUT";
+        NotifyState();
+    }
+    internal void ResumeObservation()
+    {
+        if (disposed || !timer.IsEnabled) return;
+        ExpireObservation(Environment.TickCount64);
+        if (!statusFresh) _ = PollAsync();
+    }
+    private async Task<PipeReply> ReadServiceAsync(CancellationToken token)
+    {
+        var started = Environment.TickCount64;
+        var reply = await SendControlAsync(new(PipeContract.Version, "status", Guid.NewGuid()), token).WaitAsync(token);
+        token.ThrowIfCancellationRequested();
+        if (Environment.TickCount64 - started >= PipeContract.ClientStatusTimeout.TotalMilliseconds)
+            throw new ClientFault("SERVICE_TIMEOUT");
+        return reply;
+    }
     private async void PollTick(object? sender, EventArgs e) => await PollAsync();
     internal async Task PollAsync()
     {
         // The service has independent pipe slots for observations during long mutations.
         // Keep one bounded read in flight; a busy connect must not freeze its previous snapshot.
+        ExpireObservation(Environment.TickCount64);
         if (polling || disposed || controlReconcileOwner is not null) return;
         polling = true;
         var owner = generation;
@@ -24,7 +49,7 @@ public sealed partial class MainViewModel
         try
         {
             using var timeout = new CancellationTokenSource(PipeContract.ClientStatusTimeout);
-            var reply = await SendControlAsync(new(PipeContract.Version, "status", Guid.NewGuid()), timeout.Token);
+            var reply = await ReadServiceAsync(timeout.Token);
             if (!CanAccept()) return;
             if (!reply.Success) { MarkStatusUnknown(reply.Code); ShowFault(reply.Code); return; }
             AcceptFreshServiceStatus(reply.Status);
@@ -42,6 +67,7 @@ public sealed partial class MainViewModel
         observationRevision++;
         status = observed;
         statusFresh = true;
+        acceptedTick = Environment.TickCount64;
         serviceReadAt = DateTimeOffset.UtcNow;
     }
     private void AcceptFreshServiceStatus(TunnelStatus observed)
@@ -66,7 +92,7 @@ public sealed partial class MainViewModel
         {
             using var budget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             budget.CancelAfter(PipeContract.ClientStatusTimeout);
-            var reply = await SendControlAsync(new(PipeContract.Version, "status", Guid.NewGuid()), budget.Token).WaitAsync(budget.Token);
+            var reply = await ReadServiceAsync(budget.Token);
             if (!CanAccept()) return;
             if (!reply.Success) { MarkStatusUnknown(reply.Code); ShowFault(reply.Code); return; }
             AcceptFreshServiceStatus(reply.Status);

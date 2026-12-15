@@ -22,12 +22,15 @@ internal static class LibraryLoadingChecks
         {
             var loading=Sta.Descendants<StackPanel>(view).Single(x=>x.Name=="LibraryLoading");
             var empty=Sta.Descendants<TextBlock>(view).Single(x=>x.Name=="LibraryEmpty");
+            var skeletons = Sta.Descendants<WrapPanel>(view).Single(x => x.Name == "Skeletons");
+            Assert.True(skeletons.IsVisible);
             Assert.True(model.Discovering);Assert.True(loading.IsVisible);Assert.False(empty.IsVisible);
             Assert.True(Assert.Single(Sta.Descendants<ProgressBar>(loading)).IsIndeterminate);
             Assert.False(model.DiscoverCommand.CanExecute(null));
             UiScreenshots.Save(window,"slx-library-loading");
             pending.SetResult([new(Guid.NewGuid(),"Loaded app",@"C:\Synthetic\Loaded.exe")]);
             PumpUntilDone(model);
+            Assert.False(skeletons.IsVisible);
             Assert.False(loading.IsVisible);Assert.False(empty.IsVisible);Assert.True(model.DiscoverCommand.CanExecute(null));
             Assert.Contains(model.FilteredLibrary,x=>x.Name=="Loaded app");
             model.DiscoveryFetchOverride=_=>Task.FromException<AppRule[]>(new ClientFault("DISCOVERY_UNAVAILABLE"));

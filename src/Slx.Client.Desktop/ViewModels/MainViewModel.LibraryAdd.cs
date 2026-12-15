@@ -30,7 +30,7 @@ public sealed partial class MainViewModel
                 var valid=new List<AppRule>();
                 foreach(var path in paths){current.Token.ThrowIfCancellationRequested();if(PlanValidator.IsExecutablePath(path.ExecutablePath)&&File.Exists(path.ExecutablePath))valid.Add(path);}
                 return valid;
-            },current.Token));
+            },current.Token)).WaitAsync(current.Token);
             if(disposed||current.IsCancellationRequested||!CanEditRouting)return;
             if(found.Count==0){Notice("LibraryAppUnavailable");_=DiscoverApplicationsAsync();return;}
             AddApplicationPaths(found);

@@ -30,6 +30,7 @@ public sealed partial class MainViewModel
     private Task ToggleAsync() => ShouldRequestDisconnect ? ChangeTunnelAsync("disconnect") : ChangeTunnelAsync("connect");
     private async Task ChangeTunnelAsync(string action)
     {
+        if (action == "disconnect" && pendingControlAction == "disconnect") return;
         if (action != "connect-if-idle") CancelStartupConnection();
         if (UpdateInProgress) return;
         if (action != "disconnect" && HasServiceVersionMismatch) { Notice("UpdateVersionMismatch"); return; }
@@ -46,7 +47,7 @@ public sealed partial class MainViewModel
         if (action == "connect-if-idle") startupConnectionOperation = current;
         connectionFailureCode = null; lastServiceCode = null;
         BeginControlObservation(action);
-        IsBusy = true;
+        if (IsBusy) NotifyState(); else IsBusy = true;
         ClearMessage();
         var entered = false;
         try
@@ -81,7 +82,7 @@ public sealed partial class MainViewModel
         }
         catch (Exception error) when (error is ClientFault or OperationCanceledException or IOException or UnauthorizedAccessException)
         {
-            if (owner != generation) return;
+            if (owner != generation || disposed) return;
             var code = error is ClientFault fault ? fault.Code : error is OperationCanceledException ? "SERVICE_TIMEOUT" : "SERVICE_UNAVAILABLE";
             RememberConnectionFailure(action, code);
             MarkStatusUnknown(code);
@@ -152,7 +153,9 @@ public sealed partial class MainViewModel
     }
     private void CloseOverlay()
     {
+        if (IsImporting) { StopImport(); return; }
         if (IsBusy) return;
+        if (ImportVisible) { ClearImport(); ClearMessage(); }
         ImportVisible = false; DiscoveryVisible = false; RemoveVisible = false; RemoveBlocked = false;
         OnPropertyChanged(nameof(IsOverlayVisible));
     }

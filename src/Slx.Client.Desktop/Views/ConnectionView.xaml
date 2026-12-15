@@ -17,8 +17,7 @@
    <Grid Margin="0,0,0,18">
     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <StackPanel>
-     <TextBlock Text="{l:Tr Eyebrow}" Style="{StaticResource MonoLabel}" Foreground="{DynamicResource Accent}"/>
-     <TextBlock Text="{l:Tr ConnectionTitle}" Style="{StaticResource PageTitle}" Margin="0,5,0,3"/>
+     <TextBlock Text="{l:Tr ConnectionTitle}" Style="{StaticResource PageTitle}" Margin="0,0,0,4"/>
      <TextBlock Text="{l:Tr ConnectionSubtitle}" Style="{StaticResource MutedText}"/>
     </StackPanel>
     <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="12,0,0,0">
@@ -54,9 +53,11 @@
            <DataTrigger Binding="{Binding StatusTone}" Value="connected"><Setter Property="Stroke" Value="{DynamicResource Accent}"/><Setter Property="Data" Value="M10,16 L14.5,20.5 L22,12"/></DataTrigger>
            <DataTrigger Binding="{Binding StatusTone}" Value="active"><Setter Property="Stroke" Value="{DynamicResource Accent}"/><Setter Property="Data" Value="M11,16 H11.2 M16,16 H16.2 M21,16 H21.2"/></DataTrigger>
            <DataTrigger Binding="{Binding StatusTone}" Value="attention"><Setter Property="Stroke" Value="{DynamicResource Danger}"/><Setter Property="Data" Value="M16,10 V17 M16,22 V22.2"/></DataTrigger>
+           <DataTrigger Binding="{Binding WaitingOnTunnel}" Value="True"><Setter Property="Stroke" Value="{DynamicResource Accent}"/><Setter Property="Visibility" Value="Hidden"/></DataTrigger>
           </Style.Triggers>
          </Style></Path.Style>
         </Path>
+        <p:ActivityRing Margin="0,-1,0,0" HorizontalAlignment="Center" Visibility="{Binding WaitingOnTunnel, Converter={StaticResource VisibleWhen}}"/>
        </Grid>
        <TextBlock Text="{Binding StatusText}" Style="{StaticResource SectionTitle}" FontFamily="{DynamicResource FontDisplay}" FontSize="24" LineHeight="31" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
       </DockPanel>
@@ -83,7 +84,7 @@
           <TextBlock Text="{Binding ConnectionDuration}" Style="{StaticResource FactValue}" Foreground="{DynamicResource Accent}"/>
          </StackPanel>
          <Border x:Name="ActiveProtocolFact" Style="{StaticResource FactDivider}" Visibility="{Binding HasActiveProtocol, Converter={StaticResource VisibleWhen}}" ToolTip="{l:Tr StatsProtocol}">
-          <StackPanel><TextBlock Text="{l:Tr LiveProtocol}" Style="{StaticResource FactCaption}"/><TextBlock Text="{Binding ActiveProtocol}" Style="{StaticResource FactValue}"/></StackPanel>
+          <StackPanel><TextBlock Text="{l:Tr LiveProtocol}" Style="{StaticResource FactCaption}"/><Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left"><TextBlock Text="{Binding ActiveProtocol}" Style="{StaticResource FactValue}"/></Viewbox></StackPanel>
          </Border>
          <Border Style="{StaticResource FactDivider}" ToolTip="{l:Tr StatsChecked}">
           <StackPanel><TextBlock Text="{l:Tr LiveChecked}" Style="{StaticResource FactCaption}"/><TextBlock Text="{Binding LastConnectionCheck}" Style="{StaticResource FactValue}"/></StackPanel>
@@ -120,7 +121,7 @@
     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="20"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
      <StackPanel><Label Content="{l:Tr Profile}" Target="{Binding ElementName=ConnectionProfile}" Style="{StaticResource FieldLabel}"/>
       <ComboBox x:Name="ConnectionProfile" IsEnabled="{Binding CanEditRouting}" ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" ItemTemplate="{StaticResource ProfileNameTemplate}" AutomationProperties.Name="{l:Tr Profile}"/>
-      <TextBlock Text="{Binding SubscriptionRefreshHint}" Style="{StaticResource MutedText}" FontSize="13" LineHeight="18" Margin="0,8,0,0"/>
+      <DockPanel Margin="0,8,0,0"><p:ActivityRing Margin="0,0,9,0" Visibility="{Binding IsRefreshingNow, Converter={StaticResource VisibleWhen}}"/><TextBlock Text="{Binding SubscriptionRefreshHint}" Style="{StaticResource MutedText}" FontSize="13" LineHeight="18"/></DockPanel>
      </StackPanel>
      <StackPanel Grid.Column="2"><TextBlock Text="{l:Tr RoutingTitle}" Foreground="{DynamicResource Muted}" FontFamily="{DynamicResource FontUi}" FontSize="13" FontWeight="Bold" Margin="0,0,0,8"/>
       <Border Style="{StaticResource Segmented}" IsEnabled="{Binding CanEditRouting}"><UniformGrid Columns="2"><RadioButton IsChecked="{Binding IsSelectedMode}" GroupName="ConnectionMode" AutomationProperties.Name="{l:Tr ModeSelected}" Margin="0,0,4,0" Padding="9,9" MinHeight="40" FontSize="14"><TextBlock Text="{l:Tr ModeSelected}"/></RadioButton><RadioButton IsChecked="{Binding IsWholeMode}" GroupName="ConnectionMode" AutomationProperties.Name="{l:Tr ModeWhole}" Padding="9,9" MinHeight="40" FontSize="14"><TextBlock Text="{l:Tr ModeWhole}"/></RadioButton></UniformGrid></Border>

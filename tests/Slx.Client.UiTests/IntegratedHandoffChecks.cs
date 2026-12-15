@@ -10,6 +10,7 @@ internal static class IntegratedHandoffChecks
         new("https://github.com/Sooliks/slx-windows/releases/download/v0.1.0-alpha.26/SLX-VPN-0.1.0-alpha.26-win-x64-setup.exe"), 1, new string('a', 64));
     public static void Run()
     {
+        NewerStatusPreventsStaleHandoff();
         ActiveWithoutConsentDoesNotDisconnect();
         ExplicitConsentPreparesServiceBeforeHandoff();
         FailedHandoffReleasesPreparedMaintenance();
@@ -23,6 +24,22 @@ internal static class IntegratedHandoffChecks
         new(phase, DateTimeOffset.UtcNow, ProbePassed: phase == TunnelPhase.Connected, ProtectionActive: phase == TunnelPhase.Connected,
             ServiceVersion: model.VersionLabel["SLX VPN · ".Length..],
             UpdateMaintenance: session is { } id ? new(id, DateTimeOffset.UtcNow.AddMinutes(5), false) : null));
+    private static void NewerStatusPreventsStaleHandoff()
+    {
+        using var model = Model();
+        var pending = new TaskCompletionSource<PipeReply>(TaskCreationOptions.RunContinuationsAsynchronously);
+        int reads = 0;
+        model.SendOverride = (request, _) =>
+        {
+            Assert.Equal("status", request.Action);
+            return ++reads == 1 ? pending.Task : Task.FromResult(Reply(model, TunnelPhase.Connected));
+        };
+        var applying = Apply(model, false);
+        model.PollAsync().GetAwaiter().GetResult();
+        pending.SetResult(Reply(model, TunnelPhase.Disconnected));
+        Assert.Equal("UPDATE_CONNECTION_ACTIVE", Fault(applying));
+        Assert.True(model.IsConnected); Assert.Equal(2, reads);
+    }
     private static void ActiveWithoutConsentDoesNotDisconnect()
     {
         using var model = Model(); var actions = new List<string>();

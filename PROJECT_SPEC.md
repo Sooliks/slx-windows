@@ -1,6 +1,12 @@
 # SLX Windows
 
-Version: 0.1.0-alpha.36. STATUS: PARTIAL until required Windows acceptance passes.
+Version: 0.1.0-alpha.37. STATUS: PARTIAL until required Windows acceptance passes.
+
+## Alpha.37 navigation and observation
+
+Window-local menu folding respects the automatic compact layout below 1080 DIP. Ctrl+1…4 and Ctrl+B never override an open modal. Navigation preserves the view model and saved scroll positions. The settings and application shortcuts scroll to an existing section. The search reset acts on its own input. Masked import keeps the SLX origin check, local cancellation and an explicit warning about possible server binding.
+
+A service read is stale after one 3 s polling interval plus the 10 s IPC read budget. The UI expires it on observation, activation and the visible session clock. This is independent of the timestamp of a state publication or probe. The client never connects on the basis of elapsed time. The active protocol can come from the current executed transport only when the session already qualifies for connection facts. Pre-telemetry services fall back to their profile. UI clocks and bounded activity feedback do not increase the periodic IPC frequency. No change to network policy, support payload or storage schema.
 
 ## Alpha.36 desktop and support contract
 

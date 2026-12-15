@@ -11,6 +11,7 @@ public sealed partial class MainViewModel
     internal Func<IReadOnlyList<CatalogApplication>,Action<DiscoveryBatch>,CancellationToken,Task>? DiscoveryScanOverride {get;set;}
     internal Func<CancellationToken,Task<IReadOnlyList<CatalogApplication>>>? CatalogFetchOverride {get;set;}
     private bool discovering, changingDiscovery;
+    internal TimeSpan DiscoveryBudget { get; set; } = TimeSpan.FromSeconds(12);
     private long lastDiscoverySuccess;
     private CancellationTokenSource? discoveryCancellation;
     public bool Discovering {get=>discovering;private set{if(SetProperty(ref discovering,value)){DiscoverCommand.NotifyCanExecuteChanged();NotifyLibraryState();}}}
@@ -20,14 +21,14 @@ public sealed partial class MainViewModel
         if(Discovering||disposed||!force&&lastDiscoverySuccess!=0&&System.Diagnostics.Stopwatch.GetElapsedTime(lastDiscoverySuccess)<TimeSpan.FromMinutes(5))return;
         if(force)RefreshMissingIcons();
         Discovering=true; discoveryFailed=false;discoveryCacheWriteFailed=false;
-        using var current=new CancellationTokenSource(TimeSpan.FromSeconds(12));
+        using var current=new CancellationTokenSource(DiscoveryBudget);
         discoveryCancellation=current;
         bool acceptingProgress=true;
         var dispatcher=Application.Current.Dispatcher;
         using var expiration=current.Token.Register(()=>{if(!disposed&&!dispatcher.HasShutdownStarted)_=dispatcher.BeginInvoke(new Action(()=>{if(!disposed)NotifyLibraryState();}));});
         try
         {
-            await WarmDiscoveryCacheAsync();
+            await WarmDiscoveryCacheAsync().WaitAsync(current.Token);
             if(disposed||current.IsCancellationRequested)return;
             var baseline=Discovered.ToArray();
             var batches=new ConcurrentDictionary<DiscoverySource,DiscoveryBatch>();
@@ -46,7 +47,7 @@ public sealed partial class MainViewModel
                 if(DiscoveryFetchOverride is not null)Publish(new(DiscoverySource.Running,await DiscoveryFetchOverride(current.Token),true));
                 else await (DiscoveryScanOverride?.Invoke(CatalogEntries,Publish,current.Token)??DiscoveryScanner.RunAsync(CatalogEntries,Publish,current.Token));
             }
-            await Task.WhenAll(Scan(),RefreshLibraryCatalogAsync(current.Token));
+            await Task.WhenAll(Scan(),RefreshLibraryCatalogAsync(current.Token)).WaitAsync(current.Token);
             acceptingProgress=false;
             if(disposed||current.IsCancellationRequested)return;
             int expected=DiscoveryFetchOverride is null?Enum.GetValues<DiscoverySource>().Length:1;
@@ -58,7 +59,9 @@ public sealed partial class MainViewModel
             {
                 discoveryObservedAt=DateTimeOffset.UtcNow;discoveryFromCache=false;
                 lastDiscoverySuccess=System.Diagnostics.Stopwatch.GetTimestamp();
-                await SaveDiscoveryCacheAsync(new(discoveryObservedAt.Value,fresh));
+                try { await SaveDiscoveryCacheAsync(new(discoveryObservedAt.Value,fresh)).WaitAsync(current.Token); }
+                catch (OperationCanceledException) when (current.IsCancellationRequested)
+                { if (!disposed) discoveryCacheWriteFailed = true; }
             }
         }
         catch(Exception error) when(error is ClientFault or System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException or OperationCanceledException)
@@ -66,6 +69,7 @@ public sealed partial class MainViewModel
         finally
         {
             acceptingProgress=false;
+            if (current.IsCancellationRequested && !disposed && !discoveryCacheWriteFailed) discoveryFailed=true;
             if(ReferenceEquals(discoveryCancellation,current))discoveryCancellation=null;
             Discovering=false;
         }

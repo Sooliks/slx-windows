@@ -29,15 +29,24 @@ public sealed partial class MainViewModel
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ClientFault) { return; }
         updateInstalling = true; NotifyState();
         bool resume = false;
+        var owner = generation;
+        var revision = observationRevision;
         try
         {
             using var budget = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-            var read = await SendControlAsync(new(PipeContract.Version, "status", Guid.NewGuid()), budget.Token);
-            if (disposed) return;
-            if (!read.Success) { MarkStatusUnknown(read.Code); Notice("UpdateResultUnconfirmed"); return; }
-            AcceptStatus(read.Status);
-            bool verified = read.Status.ServiceVersion == version && read.Status.Phase == TunnelPhase.Disconnected
-                && !read.Status.ProtectionActive && read.Status.UpdateMaintenance is null && read.Status.Code is null;
+            var read = await ReadServiceAsync(budget.Token);
+            if (disposed || generation != owner) return;
+            if (!read.Success)
+            {
+                if (revision == observationRevision) MarkStatusUnknown(read.Code);
+                Notice("UpdateResultUnconfirmed");
+                return;
+            }
+            if (revision == observationRevision) AcceptStatus(read.Status);
+            bool verified = statusFresh && status is { Phase: TunnelPhase.Disconnected, ProtectionActive: false,
+                UpdateMaintenance: null, Code: null } && status.ServiceVersion == version
+                && read.Status is { Phase: TunnelPhase.Disconnected, ProtectionActive: false, UpdateMaintenance: null, Code: null }
+                && read.Status.ServiceVersion == version;
             var fingerprint = UpdateFingerprint();
             resume = verified && fingerprint is not null && IntegratedUpdatePolicy.CanResume(result, version, fingerprint);
             Notice(result.Phase switch
@@ -49,7 +58,11 @@ public sealed partial class MainViewModel
             });
         }
         catch (Exception error) when (error is IOException or ClientFault or OperationCanceledException)
-        { if (!disposed) { MarkStatusUnknown("SERVICE_UNAVAILABLE"); Notice("UpdateResultUnconfirmed"); } }
+        {
+            if (disposed || generation != owner) return;
+            if (revision == observationRevision) MarkStatusUnknown("SERVICE_UNAVAILABLE");
+            Notice("UpdateResultUnconfirmed");
+        }
         finally { updateInstalling = false; NotifyState(); }
         if (resume && !disposed) await ChangeTunnelAsync("connect-if-idle");
     }

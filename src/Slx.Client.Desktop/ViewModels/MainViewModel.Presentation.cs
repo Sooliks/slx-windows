@@ -7,6 +7,15 @@ namespace Slx.Client.Desktop.ViewModels;
 public sealed partial class MainViewModel
 {
     private bool removeBlocked;
+    private string PendingCaption => pendingControlAction switch
+    {
+        "connect" or "connect-if-idle" => "Connecting",
+        "reconnect" => "Reconnecting", "disconnect" => "Stopping",
+        "update-applications" => "ConnectionCheckPending", _ => "StatusUnknown"
+    };
+    public bool WaitingOnTunnel => !HasServiceCode && (pendingControlAction is not null ||
+        statusFresh && (status?.Phase is TunnelPhase.Connecting or TunnelPhase.Reconnecting or TunnelPhase.Checking or TunnelPhase.Stopping
+            || status is { Phase: TunnelPhase.Connected, ProbePassed: false }));
     public bool ShowCardHelp => HasServiceCode && ShowConnectionAction && !CanReconnect;
     public bool ShowHelpBelow => HasServiceCode && !ShowCardHelp;
     /// <summary>
@@ -30,15 +39,15 @@ public sealed partial class MainViewModel
     public bool RemoveBlocked { get => removeBlocked; private set => SetProperty(ref removeBlocked, value); }
     // One reserved status line carries transient activity, so "Please wait" / "Applying" never inserts a new row.
     // A reported service code keeps priority over activity copy.
-    public bool ShowActivityHint => !HasServiceCode && (RulesPending || IsBusy);
+    public bool ShowActivityHint => !HasServiceCode && (RulesPending || IsBusy && !ImportVisible);
     public bool ActivityIsRouting => RulesPending;
-    public string ActivityHint => RulesPending ? RoutingUpdateText : Text.Catalog["Busy"];
+    public string ActivityHint => RulesPending ? RoutingUpdateText : Text.Catalog[subscriptionOperation != null ? "ManualRefresh" : "Busy"];
     private void NotifyActivity()
     {
-        OnPropertyChanged(nameof(ShowActivityHint)); OnPropertyChanged(nameof(ActivityIsRouting)); OnPropertyChanged(nameof(ActivityHint));
+        OnPropertyChanged(nameof(WaitingOnTunnel)); OnPropertyChanged(nameof(ShowActivityHint)); OnPropertyChanged(nameof(ActivityIsRouting)); OnPropertyChanged(nameof(ActivityHint));
     }
     // Confirmations float as a toast and clear themselves; warnings and errors stay until dismissed or replaced.
-    private static readonly HashSet<string> TransientNotices = ["Imported", "Updated", "DiagnosticsCopied", "UpdateCompleted", "UpdateCancelled"];
+    private static readonly HashSet<string> TransientNotices = ["Imported", "Updated", "DiagnosticsCopied", "ReceiptCopied", "UpdateCompleted", "UpdateCancelled"];
     private DispatcherTimer? noticeTimer;
     private RelayCommand? dismissMessage;
     public RelayCommand DismissMessageCommand => dismissMessage ??= new RelayCommand(ClearMessage);

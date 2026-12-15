@@ -1,11 +1,47 @@
 <UserControl x:Class="Slx.Client.Desktop.Views.ImportOverlay" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:Slx.Client.Desktop.Localization" xmlns:p="clr-namespace:Slx.Client.Desktop.Presentation" KeyboardNavigation.TabNavigation="Cycle">
- <Grid Background="{DynamicResource Backdrop}"><Border Style="{StaticResource Dialog}" Width="590" p:Motion.Reveal="True"><StackPanel>
-  <TextBlock Text="{l:Tr ImportTitle}" FontFamily="{DynamicResource FontDisplay}" FontWeight="{DynamicResource DisplayWeight}" FontSize="25" Margin="0,0,0,15"/><TextBlock Text="{l:Tr ImportDescription}" Style="{StaticResource MutedText}" Margin="0,0,0,24"/>
-  <DockPanel Margin="0,0,0,8"><Button x:Name="PasteLink" DockPanel.Dock="Right" Content="{l:Tr PasteLink}" Command="{Binding PasteLinkCommand}" Style="{StaticResource LinkButton}" MinHeight="28" Padding="8,4" Margin="0,-4,-8,-4" FontSize="13"/><Label Content="{l:Tr LinkLabel}" Target="{Binding ElementName=LinkInput}" Foreground="{DynamicResource Text}" FontFamily="{DynamicResource FontUi}" FontSize="13" FontWeight="Bold" Padding="0" VerticalAlignment="Center"/></DockPanel>
-  <TextBox x:Name="LinkInput" Text="{Binding ImportLink, UpdateSourceTrigger=PropertyChanged}" SpellCheck.IsEnabled="False" AutomationProperties.Name="{l:Tr LinkLabel}" ToolTip="{l:Tr LinkPlaceholder}" MaxLength="2048" Margin="0,0,0,15" FontFamily="{DynamicResource FontUi}" FontSize="13"><TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Style.Triggers><DataTrigger Binding="{Binding IsBusy}" Value="True"><Setter Property="IsReadOnly" Value="True"/></DataTrigger></Style.Triggers></Style></TextBox.Style></TextBox>
-  <TextBlock Text="{Binding Message}" Visibility="{Binding ShowMessage, Converter={StaticResource VisibleOrHidden}}" MinHeight="19" Foreground="{DynamicResource Danger}" Margin="0,0,0,14" AutomationProperties.LiveSetting="Polite"/>
-  <TextBlock x:Name="ImportFootnote" Text="{Binding ImportFootnoteText}" Style="{StaticResource MutedText}" FontSize="13" LineHeight="19" MinHeight="38" Margin="0,0,0,24" AutomationProperties.LiveSetting="Polite"/>
-  <WrapPanel HorizontalAlignment="Right"><Button Content="{l:Tr Cancel}" Command="{Binding CancelOverlayCommand}" Margin="0,0,10,0"/><Button Content="{l:Tr ImportAction}" Command="{Binding ImportCommand}" Style="{StaticResource PrimaryButton}" MinWidth="130" IsDefault="True"/></WrapPanel>
-  <TextBlock Text="{l:Tr Busy}" Foreground="{DynamicResource Muted}" FontSize="13" Margin="0,15,0,0" Visibility="Hidden" p:Presence.Show="{Binding IsBusy}"/>
- </StackPanel></Border></Grid>
+ <Grid Background="{DynamicResource Backdrop}">
+  <Border Style="{StaticResource Dialog}" Width="586" p:Motion.Reveal="True">
+   <StackPanel>
+    <DockPanel Margin="0,0,0,12">
+     <Border Width="42" Height="42" Background="{DynamicResource AccentWashStrong}" CornerRadius="{DynamicResource ControlRadius}" Margin="0,0,13,0">
+      <Path Stroke="{DynamicResource Accent}" StrokeLineJoin="Round" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="24" Height="24" VerticalAlignment="Center" HorizontalAlignment="Center" Data="M9.8,14.2 L14.2,9.8 M8.7,8.5 L4,13.2 A4.8,4.8 0 0 0 10.8,20 L14.5,16.3 M9.5,7.7 L13.2,4 A4.8,4.8 0 0 1 20,10.8 L15.3,15.5"/>
+     </Border>
+     <TextBlock Text="{l:Tr ImportTitle}" FontFamily="{DynamicResource FontDisplay}" FontWeight="{DynamicResource DisplayWeight}" FontSize="24" VerticalAlignment="Center"/>
+    </DockPanel>
+    <TextBlock Text="{l:Tr ImportDescription}" Style="{StaticResource MutedText}" Margin="0,0,0,16"/>
+    <DockPanel Margin="0,0,0,6">
+     <Button x:Name="PasteLink" DockPanel.Dock="Right" Content="{l:Tr PasteLink}" Command="{Binding PasteLinkCommand}" Style="{StaticResource LinkButton}" Foreground="{DynamicResource Accent}" IsEnabled="{Binding CanEditImport}" MinHeight="32" Padding="8,4" Margin="0,0,-8,0" FontSize="13"/>
+     <Label Content="{l:Tr LinkLabel}" Target="{Binding ElementName=LinkInput}" Foreground="{DynamicResource Text}" FontFamily="{DynamicResource FontUi}" FontSize="13" FontWeight="SemiBold" Padding="0" VerticalAlignment="Center"/>
+    </DockPanel>
+    <Border CornerRadius="{DynamicResource ControlRadius}" BorderThickness="1" Background="{DynamicResource ControlInset}">
+     <Border.Style><Style TargetType="Border"><Setter Property="BorderBrush" Value="{DynamicResource ControlBorder}"/><Style.Triggers>
+      <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+      <DataTrigger Binding="{Binding ShowMessage}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource DangerLine}"/></DataTrigger>
+     </Style.Triggers></Style></Border.Style>
+     <Grid>
+      <TextBlock Text="{l:Tr LinkPlaceholder}" Margin="14,0" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" IsHitTestVisible="False">
+       <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding ImportLink}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+      </TextBlock>
+      <PasswordBox x:Name="LinkInput" PasswordChanged="InputChanged" MaxLength="2048" IsEnabled="{Binding CanEditImport}" Height="48" Padding="13,0" VerticalContentAlignment="Center" AutomationProperties.Name="{l:Tr LinkLabel}" Foreground="{DynamicResource Text}" CaretBrush="{DynamicResource Accent}" SelectionBrush="{DynamicResource Accent}" Background="Transparent" BorderThickness="0">
+       <PasswordBox.Template><ControlTemplate TargetType="PasswordBox"><ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="13,0"/></ControlTemplate></PasswordBox.Template>
+      </PasswordBox>
+     </Grid>
+    </Border>
+    <Grid MinHeight="50" Margin="0,8,0,6">
+     <TextBlock Text="{Binding Message}" Visibility="{Binding ShowMessage, Converter={StaticResource VisibleWhen}}" Foreground="{DynamicResource Danger}" LineHeight="20" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive"/>
+     <StackPanel Visibility="{Binding IsImporting, Converter={StaticResource VisibleWhen}}" Orientation="Horizontal" VerticalAlignment="Top">
+      <p:ActivityRing Margin="0,0,9,0"/><TextBlock Text="{l:Tr CheckingLink}" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+     </StackPanel>
+    </Grid>
+    <TextBlock x:Name="ImportFootnote" Text="{Binding ImportFootnoteText}" Style="{StaticResource MutedText}" FontSize="13" LineHeight="19" MinHeight="38" Margin="0,0,0,20" AutomationProperties.LiveSetting="Polite"/>
+    <DockPanel>
+     <Button DockPanel.Dock="Left" Content="{l:Tr GetLink}" Command="{Binding OpenDevicesCommand}" Style="{StaticResource LinkButton}" Foreground="{DynamicResource Muted}" FontSize="13"/>
+     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button x:Name="ImportCancel" Content="{l:Tr Cancel}" Command="{Binding CancelOverlayCommand}" Margin="0,0,10,0"/>
+      <Button x:Name="ImportSubmit" Content="{l:Tr ImportAction}" Command="{Binding ImportCommand}" Style="{StaticResource PrimaryButton}" MinWidth="130" IsDefault="True"/>
+     </StackPanel>
+    </DockPanel>
+   </StackPanel>
+  </Border>
+ </Grid>
 </UserControl>

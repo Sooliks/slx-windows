@@ -1,5 +1,6 @@
 using System.IO;
 using Slx.Client.Core;
+using Slx.Client.Windows;
 using Slx.Client.Desktop.Localization;
 namespace Slx.Client.Desktop.ViewModels;
 public sealed partial class MainViewModel
@@ -17,23 +18,58 @@ public sealed partial class MainViewModel
             SavePreferences(); MarkConnectionChanged();
         }
     }
-    private Task ImportAsync() => FetchSubscriptionAsync(ImportLink, true);
+    public bool CanEditImport => !IsBusy && !UpdateInProgress;
+    public bool IsImporting => ImportVisible && subscriptionOperation is not null;
+    public bool IsRefreshingNow => IsSubscriptionRefreshing || (!ImportVisible && subscriptionOperation is not null);
+    private void OpenImport()
+    {
+        if (!CanEditImport) return;
+        CancelStartupRefresh(); ClearImport();
+        ImportVisible = true; ClearMessage(); OfferClipboardLink();
+    }
+    private void ClearImport()
+    {
+        clipboardLink = "";
+        ImportLink = "";
+    }
+    private Task ImportAsync()
+    {
+        if (!ImportVisible || !CanEditImport) return Task.CompletedTask;
+        string link;
+        try { link = SubscriptionClient.ValidateUrl(ImportLink.Trim()).AbsoluteUri; }
+        catch (ClientFault) { Notice("FaultUrl"); return Task.CompletedTask; }
+        return FetchSubscriptionAsync(link, true);
+    }
+    private void StopImport()
+    {
+        if (!IsImporting) return;
+        // A cancelled read does not prove that the server discarded the binding.
+        ++generation;
+        var pending = subscriptionOperation;
+        subscriptionOperation = null;
+        pending?.Cancel();
+        IsBusy = false;
+        Notice("StoppedImport");
+    }
     private Task RefreshAsync() => saved == null ? Task.CompletedTask : FetchSubscriptionAsync(saved.Url, false);
     private async Task FetchSubscriptionAsync(string url, bool importing)
     {
-        if (IsBusy) return;
+        if (IsBusy || UpdateInProgress || disposed) return;
         CancelStartupRefresh();
         var owner = ++generation;
-        IsBusy = true; ClearMessage();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(35));
+        subscriptionOperation = timeout;
+        ClearMessage(); IsBusy = true;
         try
         {
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(35));
-            subscriptionOperation = timeout;
-            var snapshot = SubscriptionFetchOverride is not null ? await SubscriptionFetchOverride(url, timeout.Token)
-                : await subscriptions.FetchAsync(url, store.GetOrCreateInstallationId(), Text.Catalog.Language, timeout.Token);
+            var fetch = SubscriptionFetchOverride is not null ? SubscriptionFetchOverride(url, timeout.Token)
+                : subscriptions.FetchAsync(url, store.GetOrCreateInstallationId(), Text.Catalog.Language, timeout.Token);
+            var snapshot = await fetch.WaitAsync(timeout.Token);
+            timeout.Token.ThrowIfCancellationRequested();
             if (owner != generation || disposed) return;
             ApplySubscription(url, snapshot);
             ImportVisible = false;
+            ClearImport();
             OnPropertyChanged(nameof(IsOverlayVisible));
             OnPropertyChanged(nameof(SubscriptionTitle)); OnPropertyChanged(nameof(SubscriptionUpdated));
             OnPropertyChanged(nameof(SubscriptionExpiry));
@@ -41,7 +77,7 @@ public sealed partial class MainViewModel
         }
         catch (Exception error) when (error is ClientFault or OperationCanceledException or IOException)
         {
-            if (owner == generation) ShowFault(error is ClientFault fault ? fault.Code : "NETWORK_UNAVAILABLE");
+            if (owner == generation && !disposed) ShowFault(error is ClientFault fault ? fault.Code : "NETWORK_UNAVAILABLE");
         }
         finally { if (owner == generation) { subscriptionOperation = null; IsBusy = false; } }
     }

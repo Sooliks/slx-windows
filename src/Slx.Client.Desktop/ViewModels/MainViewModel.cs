@@ -39,10 +39,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         selectedProfile = Profiles.FirstOrDefault(x => x.Id == preferences.SelectedProfileId)
             ?? Profiles.FirstOrDefault(x => x.Kind == "hysteria2") ?? Profiles.FirstOrDefault();
         NavigateCommand = new RelayCommand<string>(value => { Page = value ?? "connection"; ClearMessage(); });
-        OpenImportCommand = new RelayCommand(() => { CancelStartupRefresh(); ImportLink = ""; ImportVisible = true; ClearMessage(); OfferClipboardLink(); });
+        OpenImportCommand = new RelayCommand(OpenImport, () => CanEditImport);
         CancelOverlayCommand = new RelayCommand(CloseOverlay);
         ImportCommand = new AsyncRelayCommand(ImportAsync, () => !IsBusy);
-        RefreshCommand = new AsyncRelayCommand(RefreshAsync, () => saved != null && !IsBusy);
+        RefreshCommand = new AsyncRelayCommand(RefreshAsync, () => saved != null && CanEditImport);
         ToggleConnectionCommand = new AsyncRelayCommand(ToggleAsync, AsyncRelayCommandOptions.AllowConcurrentExecutions);
         ReconnectCommand = new AsyncRelayCommand(() => ChangeTunnelAsync("reconnect"), () => CanReconnect);
         AddExecutableCommand = new RelayCommand(AddExecutable);
@@ -55,7 +55,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         OpenSupportCommand = new RelayCommand(() => OpenLink("https://t.me/slxvpn?direct"));
         OpenSourceCommand = new RelayCommand(() => OpenLink("https://github.com/Sooliks/slx-windows"));
         OpenWebsiteCommand = new RelayCommand(() => OpenLink("https://slxvpn.com"));
-        AskRemoveCommand = new RelayCommand(() => { CancelStartupConnection(); RemoveBlocked = false; RemoveVisible = true; }, () => saved != null && !IsBusy);
+        AskRemoveCommand = new RelayCommand(() => { CancelStartupConnection(); RemoveBlocked = false; RemoveVisible = true; }, () => saved != null && CanEditImport);
         ConfirmRemoveCommand = new AsyncRelayCommand(RemoveSubscriptionAsync);
         InitializeUpdates();
         InitializeDiagnostics(); InitializeSupport();
@@ -76,7 +76,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public bool HasDiscovered => Discovered.Count > 0;
     public string Page { get => page; set { if (SetProperty(ref page, value) && persistPreferences) { if (value == "applications") _ = RefreshLibraryIfNeededAsync(); if (value == "help") _ = CheckToolsAsync(false); } } }
     public string Search { get => search; set { if (SetProperty(ref search, value)) { OnPropertyChanged(nameof(FilteredApplications)); OnPropertyChanged(nameof(HasSearchResults)); } } }
-    public string ImportLink { get => importLink; set { if (SetProperty(ref importLink, value)) OnPropertyChanged(nameof(ImportFootnoteText)); } }
+    public string ImportLink { get => importLink; set { if (SetProperty(ref importLink, value)) { OnPropertyChanged(nameof(ImportFootnoteText)); if (ImportVisible && ShowMessage && !IsBusy) ClearMessage(); } } }
     public bool ImportVisible { get => importVisible; set { if (SetProperty(ref importVisible, value)) OnPropertyChanged(nameof(IsOverlayVisible)); } }
     public bool DiscoveryVisible { get => discoveryVisible; set { if (SetProperty(ref discoveryVisible, value)) OnPropertyChanged(nameof(IsOverlayVisible)); } }
     public bool RemoveVisible { get => removeVisible; set { if (SetProperty(ref removeVisible, value)) OnPropertyChanged(nameof(IsOverlayVisible)); } }
@@ -100,11 +100,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public bool CanReconnect => !UpdateInProgress && !HasUpdateMaintenance && !HasServiceVersionMismatch && statusFresh && HasSubscription && IsTunnelActive && !IsBusy;
     public bool CanEditRouting => !UpdateInProgress && !HasUpdateMaintenance && !HasServiceVersionMismatch && !IsBusy;
     private bool IsStartupCleanupWait => statusFresh && status is { Phase: TunnelPhase.Faulted, ProtectionActive: false, Code: "SERVICE_STARTUP_CLEANUP_PENDING" };
-    public bool CanConnect => !UpdateInProgress && !IsStartupCleanupWait && (ShouldRequestDisconnect || !HasUpdateMaintenance && !HasServiceVersionMismatch && !IsBusy && HasSubscription && statusFresh);
+    public bool CanConnect => pendingControlAction != "disconnect" && !UpdateInProgress && !IsStartupCleanupWait && (ShouldRequestDisconnect || !HasUpdateMaintenance && !HasServiceVersionMismatch && !IsBusy && HasSubscription && statusFresh);
     public string ConnectionAction => Text.Catalog[ShouldRequestDisconnect ? "Disconnect" : "Connect"];
-    public string StatusText => Text.Catalog[IsStartupCleanupWait ? "StatusPreparing" : !statusFresh ? ServiceStateCopy.IsTrafficFault(lastServiceCode) ? "StatusOperationUnconfirmed" : lastServiceCode == null ? "StatusUnknown" : status == null ? "StatusUnavailable" : "StatusStale" : status?.Phase switch
+    public string StatusText => Text.Catalog[IsStartupCleanupWait ? "StatusPreparing" : !statusFresh ? ServiceStateCopy.IsTrafficFault(lastServiceCode) ? "StatusOperationUnconfirmed" : lastServiceCode == null ? PendingCaption : status == null ? "StatusUnavailable" : "StatusStale" : status?.Phase switch
     {
-        TunnelPhase.Connected when status.ProbePassed => "Connected", TunnelPhase.Connecting => "Connecting",
+        TunnelPhase.Connected when status.ProbePassed => "Connected", TunnelPhase.Connected => "ConnectionCheckPending", TunnelPhase.Connecting => "Connecting",
         TunnelPhase.Reconnecting => "Reconnecting", TunnelPhase.Checking => "CheckingConnection", TunnelPhase.Stopping => "Stopping",
         TunnelPhase.Faulted => "ConnectionFailed", _ => "NotConnected"
     }];
@@ -114,7 +114,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public string ServiceCodeLabel => LastServiceCode == null ? "" : $"{Text.Catalog["ErrorCode"]}: {LastServiceCode}";
     public string StatusDetail => Text.Catalog[!statusFresh || IsStartupCleanupWait || ServiceStateCopy.IsTrafficFault(LastServiceCode)
         || (status?.Phase is TunnelPhase.Disconnected or TunnelPhase.Faulted) && LastServiceCode != null
-        ? ServiceStateCopy.DetailKey(LastServiceCode) : status?.Phase == TunnelPhase.Checking
+        ? ServiceStateCopy.DetailKey(LastServiceCode) : (status?.Phase is TunnelPhase.Checking or TunnelPhase.Connected) && !IsConnected
             ? status.ProtectionActive ? "CheckingConnectionProtected" : "CheckingConnectionUnconfirmed"
             : IsConnected ? status?.ProtectionActive != true ? "LiveUnprotected"
                 : status.Mode == RoutingMode.WholeComputer ? "LiveWhole" : "LiveSafe"
@@ -148,6 +148,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         foreach (var name in new[] { nameof(ShowCardHelp), nameof(ShowHelpBelow), nameof(StatusTone), nameof(HasConnectionFacts), nameof(HasActiveProtocol), nameof(ConnectionDuration), nameof(ActiveProtocol), nameof(LastConnectionCheck), nameof(RoutingUpdateText), nameof(IsConnected), nameof(CanEditRouting), nameof(CanConnect), nameof(CanReconnect), nameof(ConnectionAction), nameof(ShowConnectionAction), nameof(ShowImportAction), nameof(StatusText), nameof(StatusHelp), nameof(StatusDetail), nameof(LastServiceCode), nameof(HasServiceCode), nameof(ServiceCodeLabel), nameof(HasSubscription), nameof(NoSubscription), nameof(ShowQuickStart) }) OnPropertyChanged(name);
         OnPropertyChanged(nameof(IsLastActiveApp)); ObserveSupportState(); NotifyActivity();
+        OnPropertyChanged(nameof(CanEditImport)); OnPropertyChanged(nameof(IsImporting)); OnPropertyChanged(nameof(IsRefreshingNow)); OnPropertyChanged(nameof(SubscriptionRefreshHint));
+        OpenImportCommand?.NotifyCanExecuteChanged();
         ImportCommand?.NotifyCanExecuteChanged(); RefreshCommand?.NotifyCanExecuteChanged();
         ReconnectCommand?.NotifyCanExecuteChanged(); AskRemoveCommand?.NotifyCanExecuteChanged();
         Updates?.RefreshInstallAvailability();

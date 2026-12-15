@@ -25,7 +25,7 @@ public sealed partial class UpdateViewModel
             var reporter = new Progress<int>(value =>
             {
                 if (disposed || generation != downloadGeneration || !IsDownloading) return;
-                progress = Math.Clamp(value, 0, 100);
+                progress = Math.Clamp(value, progress, 100);
                 OnPropertyChanged(nameof(Progress)); OnPropertyChanged(nameof(ProgressText));
             });
             var downloaded = await (DownloadOverride?.Invoke(offer, reporter, lifetime.Token) ?? client.DownloadAsync(offer, reporter, lifetime.Token));

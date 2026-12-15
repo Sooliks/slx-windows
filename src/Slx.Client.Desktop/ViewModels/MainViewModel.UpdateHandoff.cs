@@ -15,12 +15,18 @@ public sealed partial class MainViewModel
         var session = Guid.NewGuid(); bool preparedService = false, handedOff = false;
         string? fingerprint = resume ? UpdateFingerprint() : null;
         var owner = ++generation;
+        var readRevision = observationRevision;
+        bool sentMutation = false;
         try
         {
             progress.Report(new("preparing"));
             using var budget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             budget.CancelAfter(PipeContract.ClientMutationTimeout);
-            var read = await SendControlAsync(new(PipeContract.Version, "status", Guid.NewGuid()), budget.Token);
+            using var check = CancellationTokenSource.CreateLinkedTokenSource(budget.Token);
+            check.CancelAfter(PipeContract.ClientStatusTimeout);
+            var read = await ReadServiceAsync(check.Token);
+            if (disposed || generation != owner || readRevision != observationRevision)
+                throw new ClientFault("UPDATE_CONNECTION_ACTIVE");
             RequireUpdateReply(read, owner);
             if (read.Status.ServiceVersion != VersionLabel["SLX VPN · ".Length..]) throw new ClientFault("UPDATE_SERVICE_VERSION");
             if (read.Status.UpdateMaintenance is not null || read.Status.Code == "UPDATE_MAINTENANCE_UNCONFIRMED")
@@ -28,13 +34,15 @@ public sealed partial class MainViewModel
             if (read.Status.Phase != TunnelPhase.Disconnected || read.Status.ProtectionActive)
             {
                 if (!resume || fingerprint is null) throw new ClientFault("UPDATE_CONNECTION_ACTIVE");
-                BeginControlObservation("disconnect");
+                sentMutation = true;
+                BeginControlObservation("disconnect"); NotifyState();
                 var off = await SendControlAsync(new(PipeContract.Version, "disconnect", Guid.NewGuid()), budget.Token);
-                RequireUpdateReply(off, owner);
+                RequireUpdateReply(off, owner); EndControlObservation(); NotifyState();
                 if (off.Status.Phase != TunnelPhase.Disconnected || off.Status.ProtectionActive)
                     throw new ClientFault("UPDATE_CONNECTION_ACTIVE");
             }
             // The service repeats its off check under the mutation gate and persists this exclusion.
+            sentMutation = true;
             var preparedReply = await SendControlAsync(new(PipeContract.Version, "prepare-update", Guid.NewGuid(), UpdateSessionId: session), budget.Token);
             RequireUpdateReply(preparedReply, owner);
             if (preparedReply.Status.UpdateMaintenance?.SessionId != session) throw new ClientFault("UPDATE_HANDOFF_FAILED");
@@ -46,7 +54,9 @@ public sealed partial class MainViewModel
         }
         catch (Exception error) when (error is ClientFault or IOException or OperationCanceledException)
         {
-            if (!preparedService && error is (IOException or OperationCanceledException)) MarkStatusUnknown("SERVICE_TIMEOUT");
+            if (!preparedService && !disposed && generation == owner && (sentMutation || readRevision == observationRevision)
+                && error is (IOException or OperationCanceledException or ClientFault { Code: "SERVICE_TIMEOUT" }))
+                MarkStatusUnknown("SERVICE_TIMEOUT");
             if (cancellationToken.IsCancellationRequested) return UpdateApplyResult.Cancelled;
             throw new ClientFault(error is ClientFault fault ? fault.Code : "UPDATE_HANDOFF_FAILED");
         }

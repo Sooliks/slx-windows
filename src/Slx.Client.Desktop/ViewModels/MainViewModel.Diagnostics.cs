@@ -13,6 +13,13 @@ public sealed partial class MainViewModel
         try { Clipboard.SetText(SafeDiagnostics); Notice("DiagnosticsCopied"); }
         catch (ExternalException) { Notice("DiagnosticsFailed"); }
     });
+    private RelayCommand? copyReceipt;
+    public RelayCommand CopyReceiptCommand => copyReceipt ??= new(() =>
+    {
+        if (receipt is null) return;
+        try { Clipboard.SetText(receipt); Notice("ReceiptCopied"); }
+        catch (ExternalException) { Notice("DiagnosticsFailed"); }
+    });
     internal string SafeDiagnostics
     {
         get
