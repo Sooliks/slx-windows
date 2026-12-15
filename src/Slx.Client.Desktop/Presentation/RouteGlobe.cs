@@ -33,13 +33,13 @@ public sealed class RouteGlobe : FrameworkElement
     protected override void OnRender(DrawingContext dc)
     {
         if (ActualWidth < 98 || ActualHeight < 60 || SystemParameters.HighContrast || Ink is not SolidColorBrush ink) return;
-        double scale = Math.Min(ActualWidth / 240, (ActualHeight + 10) / 158);
+        double scale = Math.Min(ActualWidth / 240, (ActualHeight + 25) / 158);
         dc.PushTransform(new TranslateTransform((ActualWidth - scale * 240) / 2, (ActualHeight - scale * 158) / 2));
         dc.PushTransform(new ScaleTransform(scale, scale));
         Color c = ink.Color;
-        var haze = new RadialGradientBrush(Color.FromArgb(Connected ? (byte)61 : (byte)28, c.R, c.G, c.B),
+        var haze = new RadialGradientBrush(Color.FromArgb(Connected ? (byte)73 : (byte)30, c.R, c.G, c.B),
             Color.FromArgb(0, c.R, c.G, c.B)) { GradientOrigin = new Point(.48, .4) };
-        dc.DrawEllipse(haze, null, new Point(120, 71), 118, 100);
+        dc.DrawEllipse(haze, null, new Point(120, 71), 119, 108);
         dc.PushOpacity(Connected ? .25 : .16);
         dc.DrawGeometry(null, new Pen(ink, .75), GridLines);
         dc.DrawEllipse(null, new Pen(ink, 1.2), new Point(120, 78), 70, 70);
@@ -90,7 +90,7 @@ public sealed class RouteGlobe : FrameworkElement
                     }
                     else if (coast.FillContains(new Point(lon, lat)))
                     {
-                        double r = .55 + .64 * Math.Cos(phi);
+                        double r = .63 + .72 * Math.Cos(phi);
                         ctx.BeginFigure(new Point(point.X - r, point.Y), true, true);
                         ctx.LineTo(new Point(point.X, point.Y - r), true, false);
                         ctx.LineTo(new Point(point.X + r, point.Y), true, false);

@@ -237,4 +237,13 @@
 <data name="UpdatePhases" xml:space="preserve"><value>Загрузка   /   Проверка файла   /   Установка</value></data>
 <data name="CheckAppPaths" xml:space="preserve"><value>Не удалось открыть файлы этих приложений. Проверьте их установку или уберите из списка —</value></data>
 <data name="RuleLimit" xml:space="preserve"><value>Для приложений доступно до 128 файлов. Уберите ненужные программы и повторите.</value></data>
+<data name="LiveDuration" xml:space="preserve"><value>Сеанс</value></data>
+<data name="LiveProtocol" xml:space="preserve"><value>Протокол</value></data>
+<data name="LiveChecked" xml:space="preserve"><value>Статус на</value></data>
+<data name="LiveSafe" xml:space="preserve"><value>Защита включена. При обрыве VPN выбранный трафик блокируется.</value></data>
+<data name="LiveWhole" xml:space="preserve"><value>Защита включена. При обрыве VPN публичный трафик блокируется.</value></data>
+<data name="LiveReady" xml:space="preserve"><value>Выберите способ подключения и включите VPN.</value></data>
+<data name="LiveFirst" xml:space="preserve"><value>Добавьте личную ссылку, чтобы настроить VPN на этом компьютере.</value></data>
+<data name="LiveUnprotected" xml:space="preserve"><value>Служба не подтверждает блокировку трафика при обрыве.</value></data>
+<data name="ReadyProfile" xml:space="preserve"><value>Выбранный маршрут</value></data>
 </root>

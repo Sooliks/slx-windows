@@ -7,6 +7,8 @@ namespace Slx.Client.Desktop.ViewModels;
 public sealed partial class MainViewModel
 {
     private bool removeBlocked;
+    public bool ShowCardHelp => HasServiceCode && ShowConnectionAction && !CanReconnect;
+    public bool ShowHelpBelow => HasServiceCode && !ShowCardHelp;
     /// <summary>
     /// Visual tone of the status panel. It only restates facts already shown as text: "connected" requires the same
     /// confirmed observation as <see cref="IsConnected"/>; "unknown" (no fresh observation) is kept apart from "off"
@@ -20,7 +22,7 @@ public sealed partial class MainViewModel
             if (ServiceStateCopy.IsTrafficFault(LastServiceCode)) return "attention";
             if (!statusFresh) return "unknown";
             if (IsStartupCleanupWait) return "active";
-            if (status?.Phase == TunnelPhase.Faulted) return "attention";
+            if (status?.Phase == TunnelPhase.Faulted || status?.Phase == TunnelPhase.Disconnected && HasServiceCode) return "attention";
             return IsTunnelActive ? "active" : "off";
         }
     }

@@ -116,7 +116,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         || (status?.Phase is TunnelPhase.Disconnected or TunnelPhase.Faulted) && LastServiceCode != null
         ? ServiceStateCopy.DetailKey(LastServiceCode) : status?.Phase == TunnelPhase.Checking
             ? status.ProtectionActive ? "CheckingConnectionProtected" : "CheckingConnectionUnconfirmed"
-            : status?.ProtectionActive == true ? "TrafficProtected" : "NoMetrics"];
+            : IsConnected ? status?.ProtectionActive != true ? "LiveUnprotected"
+                : status.Mode == RoutingMode.WholeComputer ? "LiveWhole" : "LiveSafe"
+            : status?.ProtectionActive == true ? "TrafficProtected" : StatusTone == "off"
+                ? HasSubscription ? "LiveReady" : "LiveFirst" : "NoMetrics"];
+    public string? StatusHelp => IsConnected && status?.ProtectionActive == true ? Text.Catalog["TrafficProtected"] : null;
     public string VersionLabel => "SLX VPN · " + (System.Reflection.Assembly.GetExecutingAssembly().GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false).OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion.Split('+')[0] ?? "alpha");
     public RelayCommand<string> NavigateCommand { get; }
     public RelayCommand OpenImportCommand { get; }
@@ -142,7 +146,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void Notice(string key) { messageKey = key; OnPropertyChanged(nameof(Message)); OnPropertyChanged(nameof(ShowMessage)); ScheduleNoticeDismiss(key); }
     private void NotifyState()
     {
-        foreach (var name in new[] { nameof(StatusTone), nameof(HasConnectionFacts), nameof(HasActiveProtocol), nameof(ConnectionDuration), nameof(ActiveProtocol), nameof(LastConnectionCheck), nameof(RoutingUpdateText), nameof(IsConnected), nameof(CanEditRouting), nameof(CanConnect), nameof(CanReconnect), nameof(ConnectionAction), nameof(ShowConnectionAction), nameof(ShowImportAction), nameof(StatusText), nameof(StatusDetail), nameof(LastServiceCode), nameof(HasServiceCode), nameof(ServiceCodeLabel), nameof(HasSubscription), nameof(NoSubscription), nameof(ShowQuickStart) }) OnPropertyChanged(name);
+        foreach (var name in new[] { nameof(ShowCardHelp), nameof(ShowHelpBelow), nameof(StatusTone), nameof(HasConnectionFacts), nameof(HasActiveProtocol), nameof(ConnectionDuration), nameof(ActiveProtocol), nameof(LastConnectionCheck), nameof(RoutingUpdateText), nameof(IsConnected), nameof(CanEditRouting), nameof(CanConnect), nameof(CanReconnect), nameof(ConnectionAction), nameof(ShowConnectionAction), nameof(ShowImportAction), nameof(StatusText), nameof(StatusHelp), nameof(StatusDetail), nameof(LastServiceCode), nameof(HasServiceCode), nameof(ServiceCodeLabel), nameof(HasSubscription), nameof(NoSubscription), nameof(ShowQuickStart) }) OnPropertyChanged(name);
         OnPropertyChanged(nameof(IsLastActiveApp)); ObserveSupportState(); NotifyActivity();
         ImportCommand?.NotifyCanExecuteChanged(); RefreshCommand?.NotifyCanExecuteChanged();
         ReconnectCommand?.NotifyCanExecuteChanged(); AskRemoveCommand?.NotifyCanExecuteChanged();

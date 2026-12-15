@@ -8,12 +8,12 @@
         <SolidColorBrush x:Key="UpdateText" Color="#F1F3E9"/><SolidColorBrush x:Key="UpdateMuted" Color="#B9BFAF"/>
         <SolidColorBrush x:Key="UpdateAccent" Color="#DFEF4B"/><SolidColorBrush x:Key="UpdateAccentHover" Color="#EDF77A"/>
         <SolidColorBrush x:Key="UpdateAccentText" Color="#10120E"/><SolidColorBrush x:Key="UpdateDanger" Color="#762F32"/>
-        <Style x:Key="UpdateFocus" TargetType="Control"><Setter Property="Template"><Setter.Value><ControlTemplate><Border Margin="-3" BorderBrush="{DynamicResource UpdateAccent}" BorderThickness="2" CornerRadius="8"/></ControlTemplate></Setter.Value></Setter></Style>
+        <Style x:Key="UpdateFocus" TargetType="Control"><Setter Property="Template"><Setter.Value><ControlTemplate><Border Margin="-3" BorderBrush="{DynamicResource UpdateAccent}" BorderThickness="2" CornerRadius="{DynamicResource UpdateRadius}"/></ControlTemplate></Setter.Value></Setter></Style>
         <Style x:Key="UpdateButton" TargetType="Button">
             <Setter Property="MinHeight" Value="44"/><Setter Property="Padding" Value="18,9"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Background" Value="{DynamicResource UpdateSurface}"/><Setter Property="Foreground" Value="{DynamicResource UpdateText}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource UpdateBorder}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="FocusVisualStyle" Value="{StaticResource UpdateFocus}"/>
-            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource UpdateRadius}" Padding="{TemplateBinding Padding}">
                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
             </Border><ControlTemplate.Triggers><Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Opacity" Value="0.78"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="Frame" Property="Opacity" Value="0.45"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
             <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource UpdateSurfaceHover}"/><Setter Property="BorderBrush" Value="{DynamicResource UpdateAccent}"/></Trigger></Style.Triggers>
@@ -45,7 +45,7 @@
                     <TextBlock x:Name="Heading" Margin="0,10,0,0" MinHeight="62" FontSize="24" LineHeight="30" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
                 </StackPanel>
                 <TextBlock x:Name="Description" Grid.Row="1" MinHeight="68" Margin="0,0,0,8" Foreground="{DynamicResource UpdateMuted}" LineHeight="22" TextWrapping="Wrap"/>
-                <Border Grid.Row="2" Background="{DynamicResource UpdateSurface}" BorderBrush="{DynamicResource UpdateBorder}" BorderThickness="1" CornerRadius="8" Padding="16,14" Margin="0,8,0,16" MinHeight="86">
+                <Border Grid.Row="2" Background="{DynamicResource UpdateSurface}" BorderBrush="{DynamicResource UpdateBorder}" BorderThickness="1" CornerRadius="{DynamicResource UpdatePanelRadius}" Padding="16,14" Margin="0,8,0,16" MinHeight="86">
                     <StackPanel VerticalAlignment="Center">
                         <Grid><ProgressBar x:Name="Activity" Height="6" Minimum="0" Maximum="4" IsIndeterminate="False" Foreground="{DynamicResource UpdateAccent}" Background="{DynamicResource UpdateBorder}" BorderThickness="0"/>
                             <UniformGrid Columns="4" IsHitTestVisible="False"><Border BorderBrush="{DynamicResource UpdateSurface}" BorderThickness="0,0,4,0"/><Border BorderBrush="{DynamicResource UpdateSurface}" BorderThickness="0,0,4,0"/><Border BorderBrush="{DynamicResource UpdateSurface}" BorderThickness="0,0,4,0"/><Border/></UniformGrid>

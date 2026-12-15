@@ -22,6 +22,8 @@ public partial class UpdateWindow : Window
         this.targetVersion = targetVersion; ru = language == "ru"; InitializeComponent();
         palette = new ResourceDictionary { Source = new Uri("/SLX VPN Updater;component/Themes/" +
             Slx.Client.Core.ClientPreferences.ThemeFile(theme) + ".xaml", UriKind.Relative) };
+        Resources["UpdateRadius"] = palette["ControlRadius"];
+        Resources["UpdatePanelRadius"] = palette["PanelRadius"];
         FontFamily = (System.Windows.Media.FontFamily)palette["FontText"];
         RetryButton.Content = ru ? "Повторить" : "Try again"; ReturnButton.Content = ru ? "Открыть SLX" : "Open SLX";
         VersionCaption.Text = ru ? "ОБНОВЛЕНИЕ · " + targetVersion : "UPDATE · " + targetVersion;
