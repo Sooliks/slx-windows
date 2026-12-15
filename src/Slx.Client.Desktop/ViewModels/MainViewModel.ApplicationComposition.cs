@@ -6,7 +6,7 @@ public sealed partial class MainViewModel
 {
     private void RefreshApplicationComposition()
     {
-        var groups = Applications.Select(item => (Item: item, Rules: ExpandForDisplay(item))).ToArray();
+        var groups = Applications.Select(item => (Item: item, Rules: item.DisplayMembers(ExpandForDisplay))).ToArray();
         foreach (var group in groups)
         {
             var paths = group.Rules.Select(x => x.ExecutablePath).ToHashSet(StringComparer.OrdinalIgnoreCase);

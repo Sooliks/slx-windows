@@ -6,9 +6,25 @@ using Slx.Client.Windows;
 namespace Slx.Client.Updater;
 public partial class UpdateWindow
 {
+    private readonly ResourceDictionary palette;
+    private static string ReadTheme()
+    {
+        try { return new UserSettingsStore().LoadPreferences().ActiveTheme; }
+        catch (Slx.Client.Core.ClientFault) { return "olive"; }
+    }
     internal void PresentPhase(IntegratedUpdatePhase phase)
     {
         var terminal = IsTerminal(phase);
+        int step = phase switch
+        {
+            IntegratedUpdatePhase.AwaitingPermission => 2,
+            IntegratedUpdatePhase.Installing => 3,
+            IntegratedUpdatePhase.Verifying => 4,
+            _ => 1
+        };
+        VersionCaption.Text = (ru ? "ОБНОВЛЕНИЕ · " : "UPDATE · ") + targetVersion;
+        if (!terminal) VersionCaption.Text += (ru ? "    /    ШАГ " : "    /    STEP ") + step + " / 4";
+        Activity.Value = step;
         Activity.Visibility = terminal ? Visibility.Collapsed : Visibility.Visible;
         RetryButton.Visibility = phase is IntegratedUpdatePhase.Failed or IntegratedUpdatePhase.Cancelled ? Visibility.Visible : Visibility.Collapsed;
         ReturnButton.Visibility = terminal ? Visibility.Visible : Visibility.Collapsed;
@@ -44,6 +60,10 @@ public partial class UpdateWindow
         {
             (true, IntegratedUpdatePhase.WaitingForApplication) => "Ждём завершения предыдущего окна SLX. Настройки и подписка останутся на месте.",
             (true, IntegratedUpdatePhase.AwaitingPermission) => "Подтвердите разрешение в окне Windows. Мастер установки открывать не нужно.",
+            (true, IntegratedUpdatePhase.Installing) => "Установщик заменяет файлы SLX и обновляет службу Windows. Сохранённые приложения и тема останутся на месте.",
+            (true, IntegratedUpdatePhase.Verifying) => "Сверяем версии клиента и службы перед запуском. Состояние VPN появится в приложении.",
+            (false, IntegratedUpdatePhase.Installing) => "Setup is replacing SLX files and updating the Windows service. Your app choices and theme are kept.",
+            (false, IntegratedUpdatePhase.Verifying) => "Checking the app and service versions before launching. SLX will show the VPN status.",
             (true, IntegratedUpdatePhase.Cancelled) => "Разрешение администратора отменено. Можно повторить попытку или вернуться в SLX.",
             (true, IntegratedUpdatePhase.Failed) => "Обновление сохранено. Можно повторить попытку. Если служба недоступна, обратитесь в поддержку через раздел «Помощь» в SLX.",
             (true, IntegratedUpdatePhase.RestartRequired) => "Сохраните работу и перезагрузите компьютер, когда будет удобно. VPN пока не подключится автоматически.",
@@ -80,16 +100,17 @@ public partial class UpdateWindow
     { if (e.PropertyName == nameof(SystemParameters.HighContrast)) Dispatcher.Invoke(() => ApplyContrast(SystemParameters.HighContrast)); }
     internal void ApplyContrast(bool highContrast)
     {
-        foreach (var (key, color) in new[] { ("UpdateCanvas", "#10120E"), ("UpdateSurface", "#191D16"), ("UpdateSurfaceHover", "#252C1E"),
-            ("UpdateBorder", "#343B2B"), ("UpdateText", "#F1F3E9"), ("UpdateMuted", "#B9BFAF"), ("UpdateAccent", "#DFEF4B"),
-            ("UpdateAccentHover", "#EDF77A"), ("UpdateAccentText", "#10120E"), ("UpdateDanger", "#762F32") })
+        foreach (var (key, source) in new[] { ("UpdateCanvas","Background"), ("UpdateSurface","Surface"),
+            ("UpdateSurfaceHover","SurfaceHover"), ("UpdateBorder","ControlBorder"), ("UpdateText","Text"),
+            ("UpdateMuted","Muted"), ("UpdateAccent","Accent"), ("UpdateAccentHover","AccentHover"),
+            ("UpdateAccentText","AccentText"), ("UpdateDanger","DangerWash") })
         {
             Brush brush = highContrast ? key switch
             {
                 "UpdateCanvas" or "UpdateSurface" or "UpdateSurfaceHover" or "UpdateDanger" => SystemColors.WindowBrush,
                 "UpdateText" or "UpdateMuted" or "UpdateBorder" => SystemColors.WindowTextBrush,
                 "UpdateAccentText" => SystemColors.HighlightTextBrush, _ => SystemColors.HighlightBrush
-            } : new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
+            } : (Brush)palette[source];
             Resources[key] = brush;
         }
     }

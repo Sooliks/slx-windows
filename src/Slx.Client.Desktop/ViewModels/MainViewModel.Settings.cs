@@ -13,9 +13,17 @@ public sealed partial class MainViewModel
     }
     public string Theme
     {
-        get => preferences.Theme;
-        set { if (value is not ("olive" or "terminal") || value == Theme) return; preferences = preferences with { Theme = value }; ThemeManager.Apply(value); SavePreferences(); OnPropertyChanged(); }
+        get => preferences.ActiveTheme;
+        set { if (value is not ("olive" or "terminal" or "aurora" or "ember") || value == Theme) return;
+            preferences = value is "aurora" or "ember" ? preferences with { Palette = value }
+                : preferences with { Theme = value, Palette = null };
+            ThemeManager.Apply(value); SavePreferences(); OnPropertyChanged();
+            OnPropertyChanged(nameof(IsOlive)); OnPropertyChanged(nameof(IsTerminal)); OnPropertyChanged(nameof(IsAurora)); OnPropertyChanged(nameof(IsEmber)); }
     }
+    public bool IsOlive { get => Theme == "olive"; set { if (value) Theme = "olive"; } }
+    public bool IsTerminal { get => Theme == "terminal"; set { if (value) Theme = "terminal"; } }
+    public bool IsAurora { get => Theme == "aurora"; set { if (value) Theme = "aurora"; } }
+    public bool IsEmber { get => Theme == "ember"; set { if (value) Theme = "ember"; } }
     public bool AutoStart
     {
         get => preferences.AutoStart;
@@ -70,12 +78,15 @@ public sealed partial class MainViewModel
         item.RuleChanged += (_, _) => { SaveApplications(); MarkRulesChanged(); };
         Applications.Add(item);
     }
+    public bool IsLastActiveApp => IsTunnelActive && IsSelectedMode && Applications.Count(x => x.Enabled) == 1;
     private void SaveApplications()
     {
+        if (HasSuspectApps) ShowSuspectApps([]);
+        nextRuleCheck = 0;
         RefreshApplicationComposition();
         preferences = preferences with { Applications = Applications.SelectMany(x => x.ToRules()).ToList() };
         SavePreferences();
-        foreach (var name in new[] { nameof(SelectedAppCount), nameof(FilteredApplications), nameof(HasApplications), nameof(HasSelectedApplications), nameof(HasSearchResults) }) OnPropertyChanged(name);
+        foreach (var name in new[] { nameof(IsLastActiveApp), nameof(SelectedAppCount), nameof(FilteredApplications), nameof(HasApplications), nameof(HasSelectedApplications), nameof(HasSearchResults) }) OnPropertyChanged(name);
         RefreshDiscoveryProperties();
     }
 
@@ -91,6 +102,9 @@ public sealed partial class MainViewModel
         var rule=ApplicationGroups.Normalize(paths[0]);
         paths=paths.Select(ApplicationGroups.Normalize).Select(x=>x with{Name=rule.Name,Enabled=true})
             .DistinctBy(x=>x.ExecutablePath,StringComparer.OrdinalIgnoreCase).ToArray();
+        var savedPaths = Applications.SelectMany(x => x.ToRules()).Select(x => x.ExecutablePath).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        savedPaths.UnionWith(paths.Select(x => x.ExecutablePath));
+        if (savedPaths.Count > 128) { Notice("RuleLimit"); return; }
         var existing=Applications.FirstOrDefault(x=>string.Equals(ApplicationGroups.GroupKey(x.ToRule()),
             ApplicationGroups.GroupKey(rule),StringComparison.CurrentCultureIgnoreCase));
         if(existing!=null){foreach(var path in paths)existing.AddPath(path);existing.Enabled=true;}
@@ -100,8 +114,8 @@ public sealed partial class MainViewModel
     }
     private void RemoveApp(AppItemViewModel? item)
     {
-        if (item == null) return;
-        Applications.Remove(item); SaveApplications(); MarkRulesChanged();
+        if (item == null || !CanEditRouting || !Applications.Remove(item)) return;
+        item.ReleaseIcon(); SaveApplications(); MarkRulesChanged();
     }
     private void SavePreferences()
     {

@@ -10,6 +10,9 @@ public sealed class AppItemViewModel : ObservableObject
     private bool enabled;
     private readonly string ruleName;
     private readonly List<AppRule> members=[];
+    private IReadOnlyList<AppRule>? displayMembers;
+    internal IReadOnlyList<AppRule> DisplayMembers(Func<AppItemViewModel, IReadOnlyList<AppRule>> load) =>
+        displayMembers ??= load(this);
     private LocalIconRequest? iconRequest;
     private string[] sharedWith = [], includedFiles = [];
     public string GroupDescription => ApplicationLabels.IsRiotClient(ExecutablePath) ? Text.Catalog["RiotSharedClient"]
@@ -40,6 +43,7 @@ public sealed class AppItemViewModel : ObservableObject
     public bool AddPath(AppRule rule)
     {
         if(members.Any(x=>string.Equals(x.ExecutablePath,rule.ExecutablePath,StringComparison.OrdinalIgnoreCase)))return false;
+        displayMembers = null;
         members.Add(rule);OnPropertyChanged(nameof(ExecutablePaths));
         if(iconRequest is not null)RefreshIcon();
         return true;
@@ -47,6 +51,7 @@ public sealed class AppItemViewModel : ObservableObject
     public bool ApplyRefreshedPaths(IReadOnlyList<AppRule> refreshed)
     {
         if (members.Select(x => x.ExecutablePath).SequenceEqual(refreshed.Select(x => x.ExecutablePath), StringComparer.OrdinalIgnoreCase)) return false;
+        displayMembers = null;
         members.Clear(); members.AddRange(refreshed);
         ExecutablePath = members[0].ExecutablePath;
         RefreshIcon();
@@ -55,6 +60,7 @@ public sealed class AppItemViewModel : ObservableObject
     }
     public AppRule ToRule()=>new(Id,ruleName,ExecutablePath,Enabled);
     public IEnumerable<AppRule> ToRules()=>members.Select(x=>x with{Name=ruleName,Enabled=Enabled});
+    internal void ReleaseIcon() { iconRequest?.Dispose(); iconRequest = null; }
     internal void RefreshIcon()
     {
         var paths = members.Select(member => member.ExecutablePath).ToArray();

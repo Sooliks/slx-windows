@@ -47,7 +47,9 @@
                 <TextBlock x:Name="Description" Grid.Row="1" MinHeight="68" Margin="0,0,0,8" Foreground="{DynamicResource UpdateMuted}" LineHeight="22" TextWrapping="Wrap"/>
                 <Border Grid.Row="2" Background="{DynamicResource UpdateSurface}" BorderBrush="{DynamicResource UpdateBorder}" BorderThickness="1" CornerRadius="8" Padding="16,14" Margin="0,8,0,16" MinHeight="86">
                     <StackPanel VerticalAlignment="Center">
-                        <ProgressBar x:Name="Activity" Height="4" IsIndeterminate="True" Foreground="{DynamicResource UpdateAccent}" Background="{DynamicResource UpdateBorder}" BorderThickness="0"/>
+                        <Grid><ProgressBar x:Name="Activity" Height="6" Minimum="0" Maximum="4" IsIndeterminate="False" Foreground="{DynamicResource UpdateAccent}" Background="{DynamicResource UpdateBorder}" BorderThickness="0"/>
+                            <UniformGrid Columns="4" IsHitTestVisible="False"><Border BorderBrush="{DynamicResource UpdateSurface}" BorderThickness="0,0,4,0"/><Border BorderBrush="{DynamicResource UpdateSurface}" BorderThickness="0,0,4,0"/><Border BorderBrush="{DynamicResource UpdateSurface}" BorderThickness="0,0,4,0"/><Border/></UniformGrid>
+                        </Grid>
                         <TextBlock x:Name="Detail" FontSize="13" Foreground="{DynamicResource UpdateMuted}" Margin="0,11,0,0" LineHeight="19" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>

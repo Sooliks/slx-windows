@@ -14,6 +14,9 @@ public sealed partial class MainViewModel
         }).ToArray(), cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         if (disposed) return;
+        var proposed = repairs.SelectMany(item => item.Rules).ToArray();
+        if (proposed.Length > 128 || proposed.DistinctBy(rule => rule.ExecutablePath, StringComparer.OrdinalIgnoreCase).Count() != proposed.Length)
+            throw new ClientFault("INVALID_APPLICATIONS");
         var changed = false;
         foreach (var repair in repairs) changed |= repair.App.ApplyRefreshedPaths(repair.Rules);
         if (changed) SaveApplications();
@@ -21,5 +24,5 @@ public sealed partial class MainViewModel
     private static bool NeedsPathRefresh(AppRule rule) =>
         VersionedApplicationPaths.NeedsRefresh(rule) || ApplicationGroups.NeedsRefresh(rule);
     private static IReadOnlyList<AppRule> ResolveKnownPaths(IReadOnlyList<AppRule> rules, CancellationToken token) =>
-        ApplicationGroups.Refresh(VersionedApplicationPaths.Refresh(rules), token);
+        ApplicationGroups.Refresh(VersionedApplicationPaths.Refresh(rules, token), token);
 }

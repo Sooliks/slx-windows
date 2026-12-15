@@ -32,7 +32,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             if (loaded.PreferencesFailed || loaded.SubscriptionFailed) messageKey = "FaultStorage";
         }
         Text.Catalog.SetLanguage(preferences.Language);
-        ThemeManager.Apply(preferences.Theme);
+        ThemeManager.Apply(Theme);
         var restored = ApplicationGroups.Restore(preferences.Applications ?? []);
         foreach (var group in restored.GroupBy(ApplicationGroups.GroupKey, StringComparer.CurrentCultureIgnoreCase)) Attach(group);
         Profiles = new(saved?.Snapshot.Profiles ?? []);
@@ -58,7 +58,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         AskRemoveCommand = new RelayCommand(() => { CancelStartupConnection(); RemoveBlocked = false; RemoveVisible = true; }, () => saved != null && !IsBusy);
         ConfirmRemoveCommand = new AsyncRelayCommand(RemoveSubscriptionAsync);
         InitializeUpdates();
-        InitializeDiagnostics();
+        InitializeDiagnostics(); InitializeSupport();
         Discovered.CollectionChanged += (_,_)=>{if(!changingDiscovery)RefreshDiscoveryProperties();};
         RefreshDiscoveryProperties();
         RefreshApplicationComposition();
@@ -74,7 +74,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public bool HasSelectedApplications => Applications.Any(x => x.Enabled);
     public bool HasSearchResults => FilteredApplications.Any();
     public bool HasDiscovered => Discovered.Count > 0;
-    public string Page { get => page; set { if (SetProperty(ref page, value) && value == "applications" && persistPreferences) _ = RefreshLibraryIfNeededAsync(); } }
+    public string Page { get => page; set { if (SetProperty(ref page, value) && persistPreferences) { if (value == "applications") _ = RefreshLibraryIfNeededAsync(); if (value == "help") _ = CheckToolsAsync(false); } } }
     public string Search { get => search; set { if (SetProperty(ref search, value)) { OnPropertyChanged(nameof(FilteredApplications)); OnPropertyChanged(nameof(HasSearchResults)); } } }
     public string ImportLink { get => importLink; set { if (SetProperty(ref importLink, value)) OnPropertyChanged(nameof(ImportFootnoteText)); } }
     public bool ImportVisible { get => importVisible; set { if (SetProperty(ref importVisible, value)) OnPropertyChanged(nameof(IsOverlayVisible)); } }
@@ -143,7 +143,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void NotifyState()
     {
         foreach (var name in new[] { nameof(StatusTone), nameof(HasConnectionFacts), nameof(HasActiveProtocol), nameof(ConnectionDuration), nameof(ActiveProtocol), nameof(LastConnectionCheck), nameof(RoutingUpdateText), nameof(IsConnected), nameof(CanEditRouting), nameof(CanConnect), nameof(CanReconnect), nameof(ConnectionAction), nameof(ShowConnectionAction), nameof(ShowImportAction), nameof(StatusText), nameof(StatusDetail), nameof(LastServiceCode), nameof(HasServiceCode), nameof(ServiceCodeLabel), nameof(HasSubscription), nameof(NoSubscription), nameof(ShowQuickStart) }) OnPropertyChanged(name);
-        NotifyActivity();
+        OnPropertyChanged(nameof(IsLastActiveApp)); ObserveSupportState(); NotifyActivity();
         ImportCommand?.NotifyCanExecuteChanged(); RefreshCommand?.NotifyCanExecuteChanged();
         ReconnectCommand?.NotifyCanExecuteChanged(); AskRemoveCommand?.NotifyCanExecuteChanged();
         Updates?.RefreshInstallAvailability();

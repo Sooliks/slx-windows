@@ -1,60 +1,48 @@
 using Slx.Client.Core;
-using System.Security.Cryptography;
-using System.Text;
 namespace Slx.Client.Windows;
-/// <summary>Repairs only removed Discord/Roblox version paths, retaining exact executable rules.</summary>
+
 public static partial class VersionedApplicationPaths
 {
-    public static bool NeedsRefresh(AppRule rule) => TryVersionRoot(rule.ExecutablePath, out _, out _);
-    public static IReadOnlyList<AppRule> Refresh(IReadOnlyList<AppRule> rules)
+    public static bool NeedsRefresh(AppRule rule) => VersionLookup.Match(rule.ExecutablePath, false) is not null;
+    public static IReadOnlyList<AppRule> Refresh(IReadOnlyList<AppRule> rules, CancellationToken token = default) =>
+        Repair(rules, false, token);
+    public static IReadOnlyList<AppRule> RefreshProtected(IReadOnlyList<AppRule> rules, CancellationToken token) =>
+        Repair(rules, true, token);
+
+    private static IReadOnlyList<AppRule> Repair(IReadOnlyList<AppRule> rules, bool recovery, CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
         var result = new List<AppRule>();
+        var paths = new Dictionary<string, AppRule>(StringComparer.OrdinalIgnoreCase);
+        foreach (var rule in rules)
+            if (!paths.TryAdd(rule.ExecutablePath.Replace('/', '\\'), rule)) throw new ClientFault("INVALID_APPLICATIONS");
+        var emitted = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var ids = rules.Select(rule => rule.Id).ToHashSet();
+        var cache = new Dictionary<VersionLookup, string[]>();
         foreach (var rule in rules)
         {
-            if (!TryVersionRoot(rule.ExecutablePath, out var root, out var pattern))
-            { result.Add(rule); continue; }
-            try
+            token.ThrowIfCancellationRequested();
+            var lookup = VersionLookup.Match(rule.ExecutablePath, recovery);
+            if (lookup is null || recovery && !rule.Enabled) { result.Add(rule); continue; }
+            if (!cache.TryGetValue(lookup, out var candidates))
+                cache[lookup] = candidates = Find(lookup, token);
+            string original = rule.ExecutablePath.Replace('/', '\\');
+            // Keep every explicit sibling's switch and identity. Retire a missing duplicate only
+            // when the same role has a validated replacement with the same enabled state.
+            var available = candidates.Where(path => !paths.TryGetValue(path, out var saved) || saved.Enabled == rule.Enabled).ToArray();
+            if (available.Length == 0 || available.Contains(original, StringComparer.OrdinalIgnoreCase) || Exists(original, token))
+                result.Add(rule);
+            else if (!available.Any(paths.ContainsKey) && emitted.Add(available[0]))
+                result.Add(rule with { ExecutablePath = available[0] });
+            foreach (var path in available)
             {
-                if (!Directory.Exists(root) || IsLink(root)) { result.Add(rule); continue; }
-                var candidates = Directory.EnumerateDirectories(root, pattern).Take(64)
-                    .Where(directory => !IsLink(directory))
-                    .Select(directory => Path.Combine(directory, Path.GetFileName(rule.ExecutablePath)))
-                    .Where(File.Exists).Where(path => !IsLink(path))
-                    .OrderByDescending(File.GetLastWriteTimeUtc).ThenByDescending(path => path, StringComparer.OrdinalIgnoreCase)
-                    .Take(20).ToArray();
-                var primary = File.Exists(rule.ExecutablePath) ? rule : candidates.Length == 0 ? rule : rule with { ExecutablePath = candidates[0] };
-                result.Add(primary);
-                foreach (var path in candidates.Where(path => !path.Equals(primary.ExecutablePath, StringComparison.OrdinalIgnoreCase)))
-                {
-                    var id = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes(path.ToUpperInvariant())).AsSpan(0, 16));
-                    result.Add(rule with { Id = id, ExecutablePath = path });
-                }
+                if (paths.ContainsKey(path) || !emitted.Add(path)) continue;
+                var id = ApplicationFamilies.Id(path);
+                for (int attempt = 1; !ids.Add(id); attempt++) id = ApplicationFamilies.Id(path + "|" + attempt);
+                result.Add(rule with { Id = id, ExecutablePath = path });
             }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-            { result.Add(rule); } // Leave unresolved paths for the service's fail-closed validation.
         }
-        return result.DistinctBy(rule => rule.ExecutablePath, StringComparer.OrdinalIgnoreCase).ToArray();
+        token.ThrowIfCancellationRequested();
+        return result;
     }
-    internal static bool TryVersionRoot(string path, out string root, out string pattern)
-    {
-        root = pattern = "";
-        if (!Path.IsPathFullyQualified(path) || path.StartsWith(@"\\", StringComparison.Ordinal)) return false;
-        var parent = Path.GetDirectoryName(path);
-        if (parent is null) return false;
-        var directory = Path.GetFileName(parent);
-        var file = Path.GetFileName(path);
-        var candidateRoot = Path.GetDirectoryName(parent);
-        if (candidateRoot is null) return false;
-        if (file.Equals("Discord.exe", StringComparison.OrdinalIgnoreCase)
-            && directory.StartsWith("app-", StringComparison.OrdinalIgnoreCase)
-            && Path.GetFileName(candidateRoot).Equals("Discord", StringComparison.OrdinalIgnoreCase)) pattern = "app-*";
-        else if (file.Equals("RobloxPlayerBeta.exe", StringComparison.OrdinalIgnoreCase)
-            && directory.StartsWith("version-", StringComparison.OrdinalIgnoreCase)
-            && Path.GetFileName(candidateRoot).Equals("Versions", StringComparison.OrdinalIgnoreCase)
-            && string.Equals(Path.GetFileName(Path.GetDirectoryName(candidateRoot)), "Roblox", StringComparison.OrdinalIgnoreCase)) pattern = "version-*";
-        else return false;
-        root = candidateRoot;
-        return true;
-    }
-    private static bool IsLink(string path) => (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
 }

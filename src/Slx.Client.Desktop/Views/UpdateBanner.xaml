@@ -2,7 +2,7 @@
  <!-- Floating card (site popup shadow): the shadow is a sibling so text never renders through an effect. -->
  <Grid p:Motion.Reveal="True">
  <Border Background="{DynamicResource Background}" CornerRadius="{DynamicResource PanelRadius}" IsHitTestVisible="False"><Border.Effect><DropShadowEffect Color="Black" BlurRadius="32" ShadowDepth="12" Direction="270" Opacity="0.34"/></Border.Effect></Border>
- <Border x:Name="UpdateCard" Style="{StaticResource Card}" Background="{DynamicResource Surface}" Padding="18,16" BorderBrush="{DynamicResource ControlBorder}">
+ <Border x:Name="UpdateCard" p:Motion.Reveal="True" Style="{StaticResource Card}" Background="{DynamicResource Surface}" Padding="18,16" BorderBrush="{DynamicResource AccentLine}">
   <StackPanel>
    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="44"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
     <Border Width="32" Height="32" CornerRadius="{DynamicResource ControlRadius}" Background="{DynamicResource AccentWash}" BorderBrush="{DynamicResource AccentLine}" BorderThickness="1" VerticalAlignment="Top" Margin="0,4,0,0" HorizontalAlignment="Left" IsHitTestVisible="False">
@@ -14,9 +14,10 @@
     </StackPanel>
    </Grid>
    <TextBlock x:Name="UpdateBannerStatus" Text="{Binding BannerDescription}" Style="{StaticResource MutedText}" FontSize="13" Margin="0,12,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+   <ProgressBar Minimum="0" Maximum="15" Value="{Binding CountdownRemaining, Mode=OneWay}" Height="4" Margin="0,10,0,6" Foreground="{DynamicResource Accent}" Background="{DynamicResource ControlInset}" BorderThickness="0" Visibility="{Binding IsInstallCountdown, Converter={StaticResource VisibleWhen}}" AutomationProperties.Name="{Binding CountdownText}"/>
    <TextBlock Text="{Binding CheckWarning}" Style="{StaticResource MutedText}" FontSize="13" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="{Binding HasCheckWarning, Converter={StaticResource VisibleWhen}}"/>
    <Grid Margin="0,9,0,0" Visibility="{Binding IsDownloading, Converter={StaticResource VisibleWhen}}"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-    <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress, Mode=OneWay}" Height="5" VerticalAlignment="Center" Foreground="{DynamicResource Accent}" Background="{DynamicResource SurfaceInset}" BorderThickness="0" AutomationProperties.Name="{l:Tr UpdateDownloading}"/>
+    <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress, Mode=OneWay}" Height="7" VerticalAlignment="Center" Foreground="{DynamicResource Accent}" Background="{DynamicResource SurfaceInset}" BorderThickness="0" AutomationProperties.Name="{l:Tr UpdateDownloading}"/>
     <TextBlock Grid.Column="1" Text="{Binding ProgressText}" Foreground="{DynamicResource Text}" FontFamily="{DynamicResource FontUi}" FontSize="13" Margin="14,0,0,0"/>
    </Grid>
    <ProgressBar IsIndeterminate="True" Height="5" Margin="0,12,0,0" Foreground="{DynamicResource Accent}" Background="{DynamicResource SurfaceInset}" BorderThickness="0" Visibility="{Binding IsApplying, Converter={StaticResource VisibleWhen}}" AutomationProperties.Name="{l:Tr UpdateNoInstallProgress}"/>

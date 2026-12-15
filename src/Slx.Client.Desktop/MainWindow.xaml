@@ -57,7 +57,7 @@
      </StackPanel>
     </Grid>
    </Border>
-   <p:AmbientBackdrop Grid.Column="1" IsHitTestVisible="False" RoutedApps="{Binding SelectedAppCount}" WholeRoute="{Binding IsWholeMode}"/>
+   <p:AmbientBackdrop Opacity="0.24" Grid.Column="1" IsHitTestVisible="False" RoutedApps="{Binding SelectedAppCount}" WholeRoute="{Binding IsWholeMode}"/>
    <Grid Grid.Column="1" Margin="32,25,0,0"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
     <ContentControl x:Name="PageHost" Grid.Row="1" Content="{Binding}" Focusable="False"><ContentControl.Style><Style TargetType="ContentControl"><Setter Property="ContentTemplate" Value="{StaticResource ConnectionPage}"/><Style.Triggers><DataTrigger Binding="{Binding Page}" Value="applications"><Setter Property="ContentTemplate" Value="{StaticResource ApplicationsPage}"/></DataTrigger><DataTrigger Binding="{Binding Page}" Value="settings"><Setter Property="ContentTemplate" Value="{StaticResource SettingsPage}"/></DataTrigger><DataTrigger Binding="{Binding Page}" Value="help"><Setter Property="ContentTemplate" Value="{StaticResource HelpPage}"/></DataTrigger></Style.Triggers></Style></ContentControl.Style></ContentControl>
    </Grid>

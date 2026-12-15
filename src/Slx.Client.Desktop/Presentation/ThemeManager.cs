@@ -15,7 +15,7 @@ public static class ThemeManager
     {
         Observe(Application.Current);
         var resources = Application.Current.Resources.MergedDictionaries;
-        resources[0] = new ResourceDictionary { Source = new Uri($"/{typeof(ThemeManager).Assembly.GetName().Name};component/Themes/{(name == "terminal" ? "Terminal" : "Olive")}.xaml", UriKind.Relative) };
+        resources[0] = new ResourceDictionary { Source = new Uri($"/{typeof(ThemeManager).Assembly.GetName().Name};component/Themes/{Slx.Client.Core.ClientPreferences.ThemeFile(name)}.xaml", UriKind.Relative) };
         RefreshContrast();
     }
     // Keep accessibility colors in an owned layer: removing it restores the selected theme without touching any

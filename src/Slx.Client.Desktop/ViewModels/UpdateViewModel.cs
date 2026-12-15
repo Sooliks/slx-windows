@@ -133,7 +133,7 @@ public sealed partial class UpdateViewModel : ObservableObject, IDisposable
         if (confirmationVisible && connectionActive?.Invoke() != true) confirmationVisible = false;
         RefreshCountdown();
         foreach (var property in new[] { nameof(InstallHint), nameof(BannerDescription), nameof(IsInstallBlocked), nameof(ShowInstallHint),
-            nameof(ConfirmationVisible), nameof(ShowNormalActions), nameof(IsInstallCountdown), nameof(CountdownText) }) OnPropertyChanged(property);
+            nameof(ConfirmationVisible), nameof(ShowNormalActions), nameof(IsInstallCountdown), nameof(CountdownRemaining), nameof(CountdownText) }) OnPropertyChanged(property);
         ApplyCommand.NotifyCanExecuteChanged(); ConfirmUpdateCommand.NotifyCanExecuteChanged();
     }
     private void Changed()

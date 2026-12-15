@@ -7,7 +7,9 @@ public static class ApplicationLabels
     public static bool IsRiotClient(string path) => Path.GetFileName(path) is { } file &&
         new[] { "RiotClientServices.exe", "Riot Client.exe", "RiotClientUx.exe", "RiotClientUxRender.exe" }
             .Contains(file, StringComparer.OrdinalIgnoreCase);
-    public static string DisplayName(AppRule rule) => IsRiotClient(rule.ExecutablePath) ? "Riot Client" : rule.Name;
+    public static string DisplayName(AppRule rule) => IsRiotClient(rule.ExecutablePath) ? "Riot Client"
+        : rule.ExecutablePath.Contains(@"\Yandex\YandexBrowser\Application\", StringComparison.OrdinalIgnoreCase)
+            && Path.GetFileName(rule.ExecutablePath).Equals("browser.exe", StringComparison.OrdinalIgnoreCase) ? "Yandex Browser" : rule.Name;
     public static bool Matches(AppRule rule, string query)
     {
         query = query.Trim();

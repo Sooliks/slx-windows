@@ -208,4 +208,33 @@
 <data name="FaultTrafficPath" xml:space="preserve"><value>Не удалось проверить путь к приложению. Выберите его установленный .exe заново в «Приложениях». Псевдонимы и перенаправленные папки пока не поддерживаются.</value></data>
 <data name="FaultTrafficIdentity" xml:space="preserve"><value>Windows не подтвердила один и тот же файл для маршрутизации VPN и защиты. Выберите текущий установленный .exe заново в «Приложениях».</value></data>
 <data name="PreferencesSessionOnly" xml:space="preserve"><value>SLX не удалось прочитать сохранённые настройки. Изменения действуют только в этом сеансе; исходный файл сохранён. Восстановите доступ к файлу настроек и перезапустите SLX.</value></data>
+<data name="ThemeAurora" xml:space="preserve"><value>Аврора</value></data>
+<data name="ThemeEmber" xml:space="preserve"><value>Янтарь</value></data>
+<data name="HomeRemove" xml:space="preserve"><value>Убрать из VPN</value></data>
+<data name="HomeRemoveLast" xml:space="preserve"><value>Убрать и отключить VPN — это последнее включённое приложение</value></data>
+<data name="ReportReview" xml:space="preserve"><value>Подготовить отчёт</value></data>
+<data name="ReportSend" xml:space="preserve"><value>Отправить в SLX</value></data>
+<data name="ReportClose" xml:space="preserve"><value>Закрыть</value></data>
+<data name="ReportSending" xml:space="preserve"><value>Отправляем отчёт…</value></data>
+<data name="ReportSuccess" xml:space="preserve"><value>Отчёт получен. Номер для поддержки</value></data>
+<data name="ReportUnknown" xml:space="preserve"><value>Приём не подтверждён. Проверьте сеть и повторите отправку этого же отчёта.</value></data>
+<data name="ReportDevice" xml:space="preserve"><value>Привязка не подтверждена. Обновите подписку или скопируйте диагностику.</value></data>
+<data name="ReportLimit" xml:space="preserve"><value>Лимит отправок исчерпан. Повторите позже или скопируйте диагностику.</value></data>
+<data name="ReportClock" xml:space="preserve"><value>Проверьте время Windows и повторите отправку.</value></data>
+<data name="ReportInvalid" xml:space="preserve"><value>Сервер не принимает этот формат. Скопируйте диагностику для поддержки.</value></data>
+<data name="ReportTitle" xml:space="preserve"><value>Что получит поддержка</value></data>
+<data name="ReportInfo" xml:space="preserve"><value>Проверьте данные ниже. В отчёте есть настройки VPN, ошибки, проверки сети и названия найденных сетевых программ. Для проверки отправителя SLX использует идентификаторы устройства и установки. Срок доступа к отчёту — 7 дней.</value></data>
+<data name="ToolsTitle" xml:space="preserve"><value>Сетевые программы</value></data>
+<data name="ToolsUnknown" xml:space="preserve"><value>Нет свежих данных. Проверьте ещё раз.</value></data>
+<data name="ToolsFound" xml:space="preserve"><value>Обнаружены процессы</value></data>
+<data name="ToolsClear" xml:space="preserve"><value>Знакомых сетевых программ не обнаружено.</value></data>
+<data name="ToolsHint" xml:space="preserve"><value>Эти программы могут менять маршруты или обработку трафика. Если связь пропадает, приостановите их по одной и повторите проверку. Сам факт запуска не подтверждает конфликт.</value></data>
+<data name="ToolsCheck" xml:space="preserve"><value>Проверить снова</value></data>
+<data name="HistoryTitle" xml:space="preserve"><value>Ошибки за этот сеанс</value></data>
+<data name="ReportNeedsDevice" xml:space="preserve"><value>Отправка доступна с привязанного устройства. Можно скопировать диагностику вручную.</value></data>
+<data name="HelpReport" xml:space="preserve"><value>Диагностика и отчёт</value></data>
+<data name="SupportHint" xml:space="preserve"><value>Без ссылки подписки, адресов серверов, личных путей и списка установленных приложений. Данные уходят в SLX только после вашего подтверждения.</value></data>
+<data name="UpdatePhases" xml:space="preserve"><value>Загрузка   /   Проверка файла   /   Установка</value></data>
+<data name="CheckAppPaths" xml:space="preserve"><value>Не удалось открыть файлы этих приложений. Проверьте их установку или уберите из списка —</value></data>
+<data name="RuleLimit" xml:space="preserve"><value>Для приложений доступно до 128 файлов. Уберите ненужные программы и повторите.</value></data>
 </root>

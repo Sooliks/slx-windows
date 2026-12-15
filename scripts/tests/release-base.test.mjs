@@ -42,6 +42,15 @@ test('A tag must identify the expected earlier version on the current source anc
   assert.throws(()=>previousReleaseBase('0.1.0-alpha.18',revision,gitFixture(fixture).git),/RELEASE_BASE_MISMATCH/);
 });
 
+test('alpha.36 includes both unshipped candidates and pins the published alpha.33 commit',()=>{
+ const version='0.1.0-alpha.36', expected='7cdb61e52950f4401e156cfb7a882d9cb76ab666';
+ const fixture=sha=>args=>args[0]==='rev-parse'?sha:args[0]==='show'?'<Version>0.1.0-alpha.33</Version>':'';
+ assert.equal(previousReleaseTag(version),'v0.1.0-alpha.33');
+ assert.equal(previousReleaseBase(version,revision,fixture(expected)).commit,expected);
+ assert.throws(()=>previousReleaseBase(version,revision,fixture(base)),/RELEASE_BASE_MISMATCH/);
+ assert.equal(previousReleaseTag('0.1.0-alpha.37'),'v0.1.0-alpha.36');
+});
+
 test('Release-line transitions need a reviewed base instead of a guessed predecessor',()=>{
  for(const version of ['0.1.0','0.1.0-alpha.1','0.1.0-alpha.01','0.1.0-beta.1','invalid'])
   assert.throws(()=>previousReleaseTag(version),/RELEASE_BASE_REQUIRED/);

@@ -11,15 +11,18 @@ public partial class UpdateWindow : Window
     private readonly string targetVersion;
     private bool busy = true;
     private int runGeneration;
-    public UpdateWindow(IntegratedUpdateSession value, Action release) : this(value.TargetVersion, value.Language)
+    public UpdateWindow(IntegratedUpdateSession value, Action release) : this(value.TargetVersion, value.Language, ReadTheme())
     {
         session = value; releaseGuard = release;
         Loaded += async (_, _) => await RunAsync(); Closing += OnClosing;
     }
     // Presentation-only fixture: no stored session, Loaded handler, service or installer can be constructed here.
-    internal UpdateWindow(string targetVersion, string language)
+    internal UpdateWindow(string targetVersion, string language, string theme = "olive")
     {
         this.targetVersion = targetVersion; ru = language == "ru"; InitializeComponent();
+        palette = new ResourceDictionary { Source = new Uri("/SLX VPN Updater;component/Themes/" +
+            Slx.Client.Core.ClientPreferences.ThemeFile(theme) + ".xaml", UriKind.Relative) };
+        FontFamily = (System.Windows.Media.FontFamily)palette["FontText"];
         RetryButton.Content = ru ? "Повторить" : "Try again"; ReturnButton.Content = ru ? "Открыть SLX" : "Open SLX";
         VersionCaption.Text = ru ? "ОБНОВЛЕНИЕ · " + targetVersion : "UPDATE · " + targetVersion;
         AutomationProperties.SetName(MinimizeCaption, ru ? "Свернуть" : "Minimize");

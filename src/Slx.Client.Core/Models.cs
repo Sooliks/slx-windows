@@ -29,6 +29,12 @@ public sealed record ClientPreferences(string Language = "ru", string Theme = "o
     bool CheckUpdatesAutomatically = true, DateTimeOffset? UpdateReminderUntil = null,
     bool AutoConnectOnStartup = true, bool InstallUpdatesAutomatically = false)
 {
+    // Older clients ignore the optional palette and still recognize the base theme.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Palette { get; init; }
+    [JsonIgnore] public string ActiveTheme => Palette is "aurora" or "ember" ? Palette : Theme;
+    public static string ThemeFile(string name) => name switch
+    { "terminal" => "Terminal", "aurora" => "Aurora", "ember" => "Ember", _ => "Olive" };
     public override string ToString() => "ClientPreferences { Private settings = [redacted] }";
 }
 /// <summary>Alternates are other transports of the same server/location, tried only after repeated failures.</summary>

@@ -79,6 +79,7 @@ public sealed partial class MainViewModel
                 text.AppendLine("Path meaning: physical route is a Windows lookup; authenticated front control is local, not a direct TCP/UDP traffic test");
             }
             TrafficRouteDiagnostics.Append(text, status?.TrafficRoutes);
+            foreach (var error in recentErrors) text.AppendLine($"Recent error UTC: {error.At:O} {error.Code}");
             return text.ToString();
         }
     }

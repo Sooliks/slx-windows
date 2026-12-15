@@ -1,14 +1,16 @@
-SLX VPN alpha.8 — Windows 10 / 11
-Open source: https://github.com/Sooliks/slx-windows
+﻿SLX VPN for Windows 10 (build 19041 or newer) and Windows 11
 
-Unsigned prerelease. Installs the SLXVPN service and vendor-signed Wintun.
-If VPN fails, protected public traffic stays blocked while SLX reconnects. Use Disconnect to release protection.
-LAN/loopback remain direct. Shared public DNS captured by TUN uses HTTPS via VPN; this is not per-app DNS isolation.
-Use your own SLX device link; Happ bindings require official website transfer.
-Full Windows 10, IPv6/HTTP3, existing-flow, sleep/network and clean-machine acceptance is pending.
-Do not disable Windows security.
+Setup installs the app and the SLX Windows service. Administrator permission is required. Updating keeps your preferences and subscription. The VPN may briefly disconnect during installation.
 
-Предварительная версия без подписи SLX; официальный Wintun сохраняет подпись производителя.
-При сбое защищённый публичный трафик блокируется до восстановления. Кнопка «Отключиться» снимает защиту.
-Локальная сеть доступна напрямую; публичный DNS из TUN использует HTTPS через VPN.
-Для Happ-ссылки нужен штатный перенос в кабинете. Полная системная приёмка ещё не завершена.
+First launch
+Add a Windows device in your SLX account, then import its link. To use an existing Happ device, transfer it in your account first.
+
+Choose where VPN applies
+• Apps — selected programs use the tunnel. Shared DNS stays outside the VPN.
+• Whole PC — public traffic and shared DNS use the VPN.
+Local network traffic stays direct. If the connection drops, protected public traffic is blocked during recovery. Choosing Disconnect turns this protection off.
+
+Support
+Use Help to check errors or review a report before sending it. SLX never sends support reports automatically.
+
+This is an unsigned preview. Wintun retains its vendor signature. Keep Windows security enabled.

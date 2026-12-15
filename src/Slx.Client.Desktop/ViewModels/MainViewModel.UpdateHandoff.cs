@@ -65,7 +65,7 @@ public sealed partial class MainViewModel
     private string? UpdateFingerprint()
     {
         if (SelectedProfile is null || saved is null) return null;
-        try { return XrayRouteRevision.For(new(SelectedProfile, preferences.Mode, ApplicationGroups.Expand(Applications.SelectMany(x => x.ToRules())))); }
+        try { return XrayRouteRevision.For(new(SelectedProfile, preferences.Mode, IsWholeMode ? [] : ApplicationGroups.Expand(Applications.SelectMany(x => x.ToRules())))); }
         catch (ClientFault) { return null; }
     }
     private async Task<bool> ReleaseUpdateMaintenanceAsync(Guid session)

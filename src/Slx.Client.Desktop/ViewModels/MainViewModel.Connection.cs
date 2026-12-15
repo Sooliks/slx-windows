@@ -51,8 +51,8 @@ public sealed partial class MainViewModel
         var entered = false;
         try
         {
-            if (action != "disconnect") await RepairVersionedApplicationsAsync(current.Token);
-            if(action != "disconnect" && SelectedProfile != null)plan=new(SelectedProfile,preferences.Mode,Slx.Client.Windows.ApplicationGroups.Expand(Applications.SelectMany(x=>x.ToRules())),
+            if (action != "disconnect" && IsSelectedMode) await RepairVersionedApplicationsAsync(current.Token);
+            if(action != "disconnect" && SelectedProfile != null)plan=new(SelectedProfile,preferences.Mode,IsWholeMode ? [] : Slx.Client.Windows.ApplicationGroups.Expand(Applications.SelectMany(x=>x.ToRules())),
                 TransportAlternates.For(SelectedProfile,Profiles));
             await mutationGate.WaitAsync(current.Token);
             entered = true;
@@ -79,7 +79,7 @@ public sealed partial class MainViewModel
             }
             if (reconcile) await ReconcileControlObservationAsync(owner, current.Token);
         }
-        catch (Exception error) when (error is ClientFault or OperationCanceledException or IOException)
+        catch (Exception error) when (error is ClientFault or OperationCanceledException or IOException or UnauthorizedAccessException)
         {
             if (owner != generation) return;
             var code = error is ClientFault fault ? fault.Code : error is OperationCanceledException ? "SERVICE_TIMEOUT" : "SERVICE_UNAVAILABLE";
@@ -116,6 +116,7 @@ public sealed partial class MainViewModel
     }
     private void ShowFault(string code)
     {
+        RememberError(code);
         if (ServiceStateCopy.IsDefinitiveConnectionFault(code)) { Notice(ServiceStateCopy.DetailKey(code)); return; }
         if (ServiceStateCopy.IsControlFault(code) || ServiceStateCopy.IsTrafficFault(code))
         {
@@ -125,6 +126,7 @@ public sealed partial class MainViewModel
         }
         Notice(code switch
     {
+        "INVALID_APPLICATIONS" => "RuleLimit",
         "DEVICE_BOUND" => "FaultDeviceBound", "ACCESS_DENIED" or "EXPIRED" or "REVOKED" => "FaultAccess",
         "INVALID_URL" or "MISSING" => "FaultUrl", "NETWORK_UNAVAILABLE" or "SUBSCRIPTION_UNAVAILABLE" => "FaultNetwork",
         "INVALID_SUBSCRIPTION" => "FaultSubscription", "UNSUPPORTED_PROFILE" => "FaultProfile",
@@ -157,8 +159,10 @@ public sealed partial class MainViewModel
     public void Dispose()
     {
         if (disposed) return;
+        supportLifetime.Cancel(); supportLifetime.Dispose();
         disposed = true; discoveryCancellation?.Cancel(); CancelRoutingApply(); CancelStartupRefresh(); timer.Stop(); timer.Tick -= PollTick; operation?.Cancel(); subscriptionOperation?.Cancel();
         libraryAddCancellation?.Cancel();StopApplicationPathRefresh();foreach(var entry in libraryEntries.Values)entry.Dispose();
+        foreach (var app in Applications) app.ReleaseIcon();
         Updates.Dispose(); noticeTimer?.Stop();
         Text.Catalog.PropertyChanged -= LanguageChanged;
         GC.SuppressFinalize(this);

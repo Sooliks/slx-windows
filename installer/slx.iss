@@ -38,10 +38,12 @@ RestartApplications=no
 VersionInfoVersion={#AppFileVersion}
 VersionInfoTextVersion={#AppVersion}
 LicenseFile=..\LICENSE
-InfoBeforeFile=alpha-notice.txt
 [Languages]
-Name: "english"; MessagesFile: "compiler:Default.isl"
-Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
+Name: "english"; MessagesFile: "compiler:Default.isl"; InfoBeforeFile: "alpha-notice.txt"
+Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"; InfoBeforeFile: "alpha-notice.ru.txt"
+[Messages]
+english.InfoBeforeLabel=SLX VPN {#AppVersion}   /   Windows x64
+russian.InfoBeforeLabel=SLX VPN {#AppVersion}   /   Windows x64
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 [Files]

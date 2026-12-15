@@ -1,7 +1,34 @@
-<UserControl x:Class="Slx.Client.Desktop.Views.DiagnosticsPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:Slx.Client.Desktop.Localization">
- <Border Style="{StaticResource Card}" Margin="0,0,0,18"><StackPanel>
+<UserControl x:Class="Slx.Client.Desktop.Views.DiagnosticsPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:Slx.Client.Desktop.Localization" xmlns:p="clr-namespace:Slx.Client.Desktop.Presentation">
+ <Border Style="{StaticResource Card}"><StackPanel>
   <TextBlock Text="{l:Tr DiagnosticsTitle}" Style="{StaticResource SectionTitle}"/>
-  <TextBlock Text="{l:Tr DiagnosticsPrivacy}" Style="{StaticResource MutedText}" Margin="0,10,0,14"/>
-  <Button Content="{l:Tr DiagnosticsCopy}" Command="{Binding CopyDiagnosticsCommand}" HorizontalAlignment="Left"/>
+  <TextBlock Text="{l:Tr SupportHint}" Style="{StaticResource MutedText}" Margin="0,8,0,14"/>
+  <WrapPanel>
+   <Button Content="{l:Tr ReportReview}" Style="{StaticResource PrimaryButton}" Command="{Binding PrepareReportCommand}" Visibility="{Binding CanPrepareReport, Converter={StaticResource VisibleWhen}}" Margin="0,0,10,6"/>
+   <Button Content="{l:Tr DiagnosticsCopy}" Command="{Binding CopyDiagnosticsCommand}" Margin="0,0,0,6"/>
+  </WrapPanel>
+  <TextBlock Text="{l:Tr ReportNeedsDevice}" Style="{StaticResource MutedText}" Visibility="{Binding NoSubscription, Converter={StaticResource VisibleWhen}}" Margin="0,6,0,0"/>
+  <StackPanel Visibility="{Binding HasReportPreview, Converter={StaticResource VisibleWhen}}" p:Motion.Reveal="True">
+   <TextBlock Text="{l:Tr ReportTitle}" Style="{StaticResource PanelTitle}" Margin="0,14,0,5"/>
+   <TextBlock Text="{l:Tr ReportInfo}" Style="{StaticResource MutedText}" Margin="0,0,0,10"/>
+   <ScrollViewer MaxHeight="182" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="12" Background="{DynamicResource ControlInset}" AutomationProperties.Name="{l:Tr ReportTitle}">
+    <TextBlock Text="{Binding ReportPreview}" FontFamily="Consolas" FontSize="13" TextWrapping="Wrap"/>
+   </ScrollViewer>
+   <WrapPanel Margin="0,12,0,0">
+    <Button Content="{l:Tr ReportSend}" Style="{StaticResource PrimaryButton}" Command="{Binding SubmitReportCommand}" Margin="0,0,10,0"/>
+    <Button Content="{l:Tr ReportClose}" Command="{Binding CloseReportCommand}"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding SubmitReportCommand.IsRunning}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+   </WrapPanel>
+  </StackPanel>
+  <TextBox Text="{Binding ReportResult, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" Visibility="{Binding HasReportResult, Converter={StaticResource VisibleWhen}}" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="{l:Tr DiagnosticsTitle}" Margin="0,10,0,0"/>
+  <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Margin="0,16,0,0" Padding="0,12,0,0">
+   <StackPanel>
+    <DockPanel><Button DockPanel.Dock="Right" Content="{l:Tr ToolsCheck}" Command="{Binding CheckToolsCommand}" MinHeight="34" Padding="12,6"/><TextBlock Text="{l:Tr ToolsTitle}" Style="{StaticResource PanelTitle}" VerticalAlignment="Center"/></DockPanel>
+    <TextBlock Text="{Binding ToolsSummary}" Margin="0,8,0,4" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    <TextBlock Text="{l:Tr ToolsHint}" Style="{StaticResource MutedText}"/>
+   </StackPanel>
+  </Border>
+  <StackPanel Visibility="{Binding HasHistory, Converter={StaticResource VisibleWhen}}" Margin="0,14,0,0">
+   <TextBlock Text="{l:Tr HistoryTitle}" Style="{StaticResource PanelTitle}"/>
+   <TextBlock Text="{Binding ErrorHistory}" Style="{StaticResource MonoLabel}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+  </StackPanel>
  </StackPanel></Border>
 </UserControl>

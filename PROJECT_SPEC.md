@@ -1,6 +1,14 @@
 # SLX Windows
 
-Version: 0.1.0-alpha.35. STATUS: PARTIAL until required Windows acceptance passes.
+Version: 0.1.0-alpha.36. STATUS: PARTIAL until required Windows acceptance passes.
+
+## Alpha.36 desktop and support contract
+
+Preserve the exact-path and SID boundary. Recognized browser, Discord and Roblox layouts can follow installed siblings in the same root. Service recovery also checks known Claude roles and Codex x64 package family or helper layouts. The desktop continues to use the current user's registered package. No basename-only routing, executable execution, machine inventory upload or automatic consent. An unresolved replacement is a validation failure. Whole-PC connections do not need a process list. Last enabled removal keeps the disconnect policy.
+
+Four palettes share resources with the updater. Optional Palette overrides the existing Theme value so pre-.36 preference readers can safely fall back on downgrade. The updater reads local preferences only, with Olive as the fallback. No IPC changes. The two unpublished development candidates .34 and .35 are part of the changes since the exact pinned public .33 tag.
+
+The optional, previewed Windows report v1 uses HTTPS POST /api/windows/reports with no redirects. Its closed snapshot includes routing mode, transport, configuration flags, counts, network observations, recognized network tools and recent error codes. Device and installation headers and a short-lived HMAC verify the existing binding separately. The token stays local. A retry sends the identical approved body. The operator retrieves the temporary report by receipt for seven days. No background support upload. No credentials, paths, command lines or arbitrary app list in the snapshot.
 
 Owner authorized the separate public Sooliks/slx-windows repository, source push, unsigned build and GitHub Release assets.
 Desktop: C#/.NET 10 LTS, WPF + MVVM, RU/EN resources; native SLX olive/lime and Terminal themes.

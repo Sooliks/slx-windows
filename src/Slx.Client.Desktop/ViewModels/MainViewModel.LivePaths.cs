@@ -51,7 +51,7 @@ public sealed partial class MainViewModel
                 if (proposed.Where((item, index) => !item.Rules.SequenceEqual(source[index].Rules)).Any())
                 {
                     var flat = proposed.SelectMany(item => item.Rules).ToArray();
-                    if (flat.Length > 128) throw new ClientFault("INVALID_APPLICATIONS");
+                    if (flat.Length > 128 || flat.DistinctBy(rule => rule.ExecutablePath, StringComparer.OrdinalIgnoreCase).Count() != flat.Length) throw new ClientFault("INVALID_APPLICATIONS");
                     _ = ApplicationGroups.Expand(flat);
                 }
                 return proposed;

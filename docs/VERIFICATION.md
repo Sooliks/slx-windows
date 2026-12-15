@@ -1,5 +1,13 @@
 # Verification — SLX Windows
 
+## Alpha.36 — 2026-12-15
+
+- Before implementation: scripts/verify.ps1 exit 0 on .35 (860 logic/native contract tests and the WPF suite). The new ApplicationUpgradeTests reproduced nine failures on the old resolver.
+- On the .36 implementation: pwsh -NoProfile -File ./scripts/verify.ps1 exit 0, locked restore, Release build, 884 tests plus the WPF suite, zero skipped. Fixtures exercise exact local path replacement, junction rejection, disabled rows, coexistence, signed report transport, retry after lost reply, theme agreement and home removal. WPF exercised wheel, commands and thumb drag, plus 120/144/192 DPI offscreen card rendering. Not a physical monitor switch.
+- node --test scripts/tests/release*.test.mjs exit 0 (25 checks), node scripts/release-base.mjs exit 0, v0.1.0-alpha.33 at 7cdb61e52950f4401e156cfb7a882d9cb76ab666.
+- Synthetic desktop output passed the matching API schema. Isolated MongoDB integration checked binding, signature, replay, concurrency, cap and revocation. A malformed empty production request received 400 without a report. No real user report was sent.
+- Pending: live WFP/TUN and vendor-updater races, third-party network tool coexistence, real partner support workflow, cross-monitor moves, clean Windows 10/11 setup, UAC, rollback, disconnect/recovery and reboot. No live subscription, router, adapter or Windows service was changed by these tests.
+
 ## Alpha.35 recovery after a failed restart
 
 An alpha.34 incident after an automatic transport change left the TUN at generation 5

@@ -5,7 +5,9 @@
    <TextBlock Text="{Binding CurrentVersionCaption}" FontFamily="{DynamicResource FontUi}" FontWeight="Bold"/>
    <TextBlock Text="{Binding BannerDescription}" Style="{StaticResource MutedText}" FontSize="13" Margin="0,5,0,12" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
    <TextBlock Text="{Binding CheckWarning}" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,0,12" TextWrapping="Wrap" Visibility="{Binding HasCheckWarning, Converter={StaticResource VisibleWhen}}"/>
+   <ProgressBar Minimum="0" Maximum="15" Value="{Binding CountdownRemaining, Mode=OneWay}" Height="4" Margin="0,10,0,6" Foreground="{DynamicResource Accent}" Background="{DynamicResource ControlInset}" BorderThickness="0" Visibility="{Binding IsInstallCountdown, Converter={StaticResource VisibleWhen}}" AutomationProperties.Name="{Binding CountdownText}"/>
    <StackPanel Visibility="{Binding HasOffer, Converter={StaticResource VisibleWhen}}">
+    <TextBlock Text="{l:Tr UpdatePhases}" Style="{StaticResource MonoLabel}" Foreground="{DynamicResource Accent}" Margin="0,4,0,8"/>
     <TextBlock Text="{Binding OfferTitle}" FontWeight="Bold" Margin="0,0,0,4"/>
     <TextBlock Text="{l:Tr UpdateSavedOffer}" Style="{StaticResource MutedText}" FontSize="13" Margin="0,0,0,10" Visibility="{Binding IsOfferDeferred, Converter={StaticResource VisibleWhen}}"/>
     <Button x:Name="UpdateSettingsApply" Content="{Binding ActionText}" Command="{Binding ApplyCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,0,0,12" AutomationProperties.Name="{Binding ActionName}" AutomationProperties.HelpText="{Binding InstallHint}" Visibility="{Binding ShowNormalActions, Converter={StaticResource VisibleWhen}}"/>

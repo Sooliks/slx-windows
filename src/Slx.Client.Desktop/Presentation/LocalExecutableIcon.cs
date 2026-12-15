@@ -26,9 +26,21 @@ internal static class LocalExecutableIcon
     private static extern void CoUninitialize();
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool DestroyIcon(nint icon);
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, EntryPoint = "SHDefExtractIconW", ExactSpelling = true)]
+    private static extern int ExtractSized(string path, int index, uint flags, out nint large, nint small, uint size);
+    // One cached high-resolution resource for every monitor. Never enlarge a 16 px fallback into the cache.
+    private static ImageSource? LargeResource(string path)
+    {
+        nint icon = 0;
+        try { return ExtractSized(path, 0, 0, out icon, 0, 64) == 0 && icon != 0 ? Bitmap(icon) : null; }
+        catch (Exception error) when (error is ArgumentException or System.ComponentModel.Win32Exception or EntryPointNotFoundException)
+        { return null; }
+        finally { if (icon != 0) DestroyIcon(icon); }
+    }
     internal static ImageSource? Extract(string path)
     {
         if (!File.Exists(path)) return null;
+        if (LargeResource(path) is { } large) return large;
         nint icon = 0;
         try
         {
@@ -61,7 +73,7 @@ internal static class LocalExecutableIcon
     }
     private static ImageSource Bitmap(nint icon)
     {
-        var image = Imaging.CreateBitmapSourceFromHIcon(icon, Int32Rect.Empty, BitmapSizeOptions.FromWidthAndHeight(32, 32));
+        var image = Imaging.CreateBitmapSourceFromHIcon(icon, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
         image.Freeze(); return image;
     }
 }

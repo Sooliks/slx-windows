@@ -1,0 +1,27 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <SolidColorBrush x:Key="Background" Color="#160F14"/><SolidColorBrush x:Key="Surface" Color="#21171C"/>
+ <SolidColorBrush x:Key="SurfaceRaised" Color="#33212A"/><SolidColorBrush x:Key="SurfaceHover" Color="#33212A"/>
+ <SolidColorBrush x:Key="SurfaceInset" Color="#100B10"/><SolidColorBrush x:Key="ControlFill" Color="#291B22"/>
+ <SolidColorBrush x:Key="ControlInset" Color="#1D141A"/><SolidColorBrush x:Key="Border" Color="#49303C"/>
+ <SolidColorBrush x:Key="ControlBorder" Color="#9C8388"/><SolidColorBrush x:Key="ButtonBorder" Color="#856670"/>
+ <SolidColorBrush x:Key="ControlHoverBorder" Color="#D0B7B6"/><SolidColorBrush x:Key="ControlHighlight" Color="#10FFFFFF"/>
+ <SolidColorBrush x:Key="Text" Color="#FFF3E9"/><SolidColorBrush x:Key="Muted" Color="#D0B7B6"/>
+ <SolidColorBrush x:Key="Accent" Color="#FFB475"/><SolidColorBrush x:Key="AccentHover" Color="#FFD7A6"/>
+ <SolidColorBrush x:Key="AccentText" Color="#160F14"/><SolidColorBrush x:Key="AccentWash" Color="#14FFB475"/>
+ <SolidColorBrush x:Key="AccentWashStrong" Color="#23FFB475"/><SolidColorBrush x:Key="AccentLine" Color="#8AFFB475"/>
+ <SolidColorBrush x:Key="Success" Color="#99DEBA"/><SolidColorBrush x:Key="SuccessWash" Color="#1799DEBA"/>
+ <SolidColorBrush x:Key="Danger" Color="#FF969C"/><SolidColorBrush x:Key="DangerWash" Color="#17FF969C"/>
+ <SolidColorBrush x:Key="DangerLine" Color="#66FF969C"/>
+ <LinearGradientBrush x:Key="GlassSurface" StartPoint="0,0" EndPoint="1,0.8"><GradientStop Color="#FD332128" Offset="0"/><GradientStop Color="#FB21141D" Offset="0.52"/></LinearGradientBrush>
+ <LinearGradientBrush x:Key="GlassEdge" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#55F4ACA1" Offset="0"/><GradientStop Color="#388C565B" Offset="0.12"/></LinearGradientBrush>
+ <LinearGradientBrush x:Key="SignalSurface" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FF402522" Offset="0"/><GradientStop Color="#FF271922" Offset="0.6"/></LinearGradientBrush>
+ <SolidColorBrush x:Key="Backdrop" Color="#B8000000"/><Color x:Key="ShadowColor">#000000</Color>
+ <SolidColorBrush x:Key="ScrollThumb" Color="#85616B"/><SolidColorBrush x:Key="ScrollThumbHover" Color="#DB9B8A"/>
+ <SolidColorBrush x:Key="AmbientFace" Color="#D87863"/><SolidColorBrush x:Key="AmbientEdge" Color="#FFA990"/>
+ <FontFamily x:Key="FontText">IBM Plex Sans, Segoe UI</FontFamily>
+ <FontFamily x:Key="FontDisplay">Geologica, Segoe UI</FontFamily>
+ <FontFamily x:Key="FontUi">JetBrains Mono, Segoe UI</FontFamily>
+ <FontWeight x:Key="DisplayWeight">SemiBold</FontWeight>
+ <CornerRadius x:Key="ControlRadius">8</CornerRadius><CornerRadius x:Key="PanelRadius">14</CornerRadius>
+ <CornerRadius x:Key="SmallRadius">4</CornerRadius><CornerRadius x:Key="ThumbRadius">2</CornerRadius>
+</ResourceDictionary>

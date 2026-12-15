@@ -208,4 +208,33 @@
 <data name="FaultTrafficPath" xml:space="preserve"><value>The application path could not be verified. Select its installed .exe again in Applications. Aliases and redirected folders are not supported yet.</value></data>
 <data name="FaultTrafficIdentity" xml:space="preserve"><value>Windows could not confirm the same application file for VPN routing and protection. Select its current installed .exe again in Applications.</value></data>
 <data name="PreferencesSessionOnly" xml:space="preserve"><value>SLX could not read your saved settings. Changes apply to this session only; the existing file stays intact. Restore access to the settings file, then restart SLX.</value></data>
+<data name="ThemeAurora" xml:space="preserve"><value>Aurora</value></data>
+<data name="ThemeEmber" xml:space="preserve"><value>Ember</value></data>
+<data name="HomeRemove" xml:space="preserve"><value>Remove from VPN</value></data>
+<data name="HomeRemoveLast" xml:space="preserve"><value>Remove and disconnect VPN (last enabled app)</value></data>
+<data name="ReportReview" xml:space="preserve"><value>Review report</value></data>
+<data name="ReportSend" xml:space="preserve"><value>Send to SLX</value></data>
+<data name="ReportClose" xml:space="preserve"><value>Close</value></data>
+<data name="ReportSending" xml:space="preserve"><value>Sending report…</value></data>
+<data name="ReportSuccess" xml:space="preserve"><value>Report received. Support reference</value></data>
+<data name="ReportUnknown" xml:space="preserve"><value>Delivery unconfirmed. Check your connection and resend this same report.</value></data>
+<data name="ReportDevice" xml:space="preserve"><value>Device not verified. Refresh the subscription or copy diagnostics.</value></data>
+<data name="ReportLimit" xml:space="preserve"><value>Report limit reached. Try later or copy diagnostics.</value></data>
+<data name="ReportClock" xml:space="preserve"><value>Check the Windows clock and try again.</value></data>
+<data name="ReportInvalid" xml:space="preserve"><value>Unsupported report format. Copy diagnostics for support.</value></data>
+<data name="ReportTitle" xml:space="preserve"><value>What support receives</value></data>
+<data name="ReportInfo" xml:space="preserve"><value>Review the VPN settings, errors, network checks and detected network tool names below. SLX uses device and installation IDs to verify the sender. Reports are available for 7 days.</value></data>
+<data name="ToolsTitle" xml:space="preserve"><value>Network tools</value></data>
+<data name="ToolsUnknown" xml:space="preserve"><value>No current observation. Check again.</value></data>
+<data name="ToolsFound" xml:space="preserve"><value>Processes detected</value></data>
+<data name="ToolsClear" xml:space="preserve"><value>No recognized network tools detected.</value></data>
+<data name="ToolsHint" xml:space="preserve"><value>These tools may affect traffic or routing. If connectivity fails, pause them one at a time and check again. A running process alone does not confirm a conflict.</value></data>
+<data name="ToolsCheck" xml:space="preserve"><value>Check again</value></data>
+<data name="HistoryTitle" xml:space="preserve"><value>Errors this session</value></data>
+<data name="ReportNeedsDevice" xml:space="preserve"><value>Sending requires a linked device. You can still copy diagnostics.</value></data>
+<data name="HelpReport" xml:space="preserve"><value>Diagnostics and report</value></data>
+<data name="SupportHint" xml:space="preserve"><value>No subscription link, server addresses, file paths or inventory of installed apps. Sending requires your confirmation.</value></data>
+<data name="UpdatePhases" xml:space="preserve"><value>Download   /   File check   /   Install</value></data>
+<data name="CheckAppPaths" xml:space="preserve"><value>Could not open files for these apps. Check the installation or remove them from the list —</value></data>
+<data name="RuleLimit" xml:space="preserve"><value>The limit is 128 application files. Remove unused apps and try again.</value></data>
 </root>
