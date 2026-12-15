@@ -1,14 +1,12 @@
-# SLX VPN 0.1.0-alpha.37
+# SLX VPN 0.1.0-alpha.38
 
-- Переработали боковую панель. Ctrl+1…4 открывают разделы, Ctrl+B сворачивает меню в широком окне. При небольшой ширине панель сворачивается сама.
-- В карточке виден протокол текущего подключения, в том числе после переключения на резервный. При потере свежего ответа службы прежнее подтверждение подключения снимается.
-- Поле личной ссылки теперь скрывает символы. Проверку можно остановить. Если сервер уже принял запрос, привязка устройства могла сохраниться. Повторите с той же ссылкой.
-- В приложениях появились переходы между библиотекой и выбором, очистка поиска и индикатор загрузки. Сохранённые результаты доступны во время проверки.
-- Быстрые переходы в настройках ведут к обновлениям и подписке. Номер отчёта копируется отдельно. Уточнили индикацию ожидания и проверку состояния перед обновлением.
-- Сохранены возможности alpha.36, в том числе удаление программ с главной, поиск обновлённых путей в поддерживаемых папках, новые темы «Аврора» и «Янтарь» и отправка отчётов после проверки пользователем.
+- Карточка показывает время последней успешной проверки VPN. Если служба вернула старую отметку, например после сна, SLX ждёт нового подтверждения. Состояние защиты видно отдельно.
+- Пока выполняется подключение, переподключение или отключение, промежуточный ответ о прошлом сеансе больше не возвращает зелёный статус.
+- В диагностике уточнена разница между результатом последней попытки и общим числом инцидентов.
+- Сохранены обновлённое меню, быстрые действия, скрытый ввод ссылки, автоматический поиск обновлённых приложений в известных папках, четыре темы и добровольные отчёты из раздела «Помощь».
 
 Windows 10 (19041+) и 11, x64. Предварительная сборка без подписи SLX. Подпись поставщика Wintun сохранена. Не отключайте защиту Windows. Полная системная приёмка на чистых компьютерах продолжается.
 
 ## English
 
-The sidebar now folds and supports Ctrl+1 through Ctrl+4 for pages and Ctrl+B for the wide layout. The connection card reflects the active fallback transport and drops stale confirmation. Subscription links are masked. Stopping verification preserves saved settings, though the server may have completed binding already. Library search, loading states, settings shortcuts, report references and update checks are improved. This is an unsigned Windows x64 preview.
+The connection card now uses the time of the successful VPN check when available. It waits for fresh network evidence if the service returns an outdated check after sleep. Intermediate replies from a previous session no longer flash a connected state during connect, reconnect or disconnect. Diagnostics distinguish the latest failed attempt from the incident total. This unsigned Windows x64 preview includes the revised navigation, masked input, supported application path updates, four themes and opt-in support reports.

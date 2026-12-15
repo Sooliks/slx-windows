@@ -113,18 +113,42 @@ internal static class ReleaseInteractionChecks
         };
         Complete(vm.PollAsync());
         Assert.False(vm.IsConnected); Assert.Equal(Text.Catalog["ConnectionCheckPending"], vm.StatusText);
-        state = state with { ProbePassed = true };
+        state = state with { ProbePassed = true, LastHealthyAt = now.AddMinutes(-2) };
+        Complete(vm.PollAsync());
+        bool showedOldHealth = vm.IsConnected || vm.HasConnectionFacts || !vm.WaitingOnTunnel;
+        Assert.Equal(Text.Catalog["OldProbe"], vm.StatusText);
+        Assert.Equal(Text.Catalog["OldProbeProtected"], vm.StatusDetail);
+        Assert.True(vm.CanConnect); Assert.Equal(Text.Catalog["Disconnect"], vm.ConnectionAction);
+        Assert.Contains("Health confirmation: stale", vm.SafeDiagnostics);
+        Sta.Pump(); UiScreenshots.Save(window, "slx38-old-health");
+        state = state with { LastHealthyAt = now.AddSeconds(50), ProtectionActive = false };
+        Complete(vm.PollAsync());
+        Assert.False(vm.IsConnected); Assert.Equal(Text.Catalog["OldProbeUnconfirmed"], vm.StatusDetail);
+        state = state with { LastHealthyAt = now.AddSeconds(-9), ConnectedAt = now.AddSeconds(-2), ProtectionActive = true };
+        Complete(vm.PollAsync()); Assert.False(vm.IsConnected);
+        state = state with { ConnectedAt = now.AddMinutes(-11), LastHealthyAt = now.AddSeconds(-6) };
         Complete(vm.PollAsync());
         Assert.Equal("VLESS XHTTP", vm.ActiveProtocol); Assert.True(vm.IsConnected);
+        Assert.Equal(now.AddSeconds(-6).ToLocalTime().ToString("HH:mm:ss"), vm.LastConnectionCheck);
         vm.ExpireObservation(Environment.TickCount64 + 15000);
         Assert.False(vm.IsConnected); Assert.False(vm.CanReconnect); Assert.False(vm.HasConnectionFacts);
         Complete(vm.PollAsync());
         Assert.True(vm.IsConnected);
+        // Suspend may advance wall time without advancing the tick source.
+        vm.ExpireObservation(Environment.TickCount64, DateTimeOffset.UtcNow.AddMinutes(2));
+        Assert.False(vm.IsConnected); Assert.False(vm.CanReconnect);
+        Complete(vm.PollAsync()); Assert.True(vm.IsConnected);
         var reconnect = vm.ReconnectCommand.ExecuteAsync(null);
         AutoRoutingChecks.Settle(() => requests.Contains("reconnect")); Sta.Pump();
         Assert.True(vm.WaitingOnTunnel); Assert.False(vm.IsConnected); Assert.Equal(Text.Catalog["Reconnecting"], vm.StatusText);
         Assert.False(vm.ReconnectCommand.CanExecute(null));
         UiScreenshots.Save(window, "slx37-reconnecting");
+        // The pipe can return the original session while the command is still waiting for the engine.
+        Complete(vm.PollAsync());
+        bool showedPriorSession = vm.IsConnected || vm.HasConnectionFacts || vm.StatusText != Text.Catalog["Reconnecting"];
+        Assert.Equal((false, false), (showedOldHealth, showedPriorSession));
+        Assert.Equal(Text.Catalog["WaitingForCommand"], vm.StatusDetail); Assert.False(vm.ShowActivityHint);
+        Sta.Pump(); UiScreenshots.Save(window, "slx38-waiting-for-service");
         state = state with { Phase = TunnelPhase.Reconnecting, ProbePassed = false };
         Complete(vm.PollAsync());
         response.SetResult(new PipeReply(true, "OK", state with { Phase = TunnelPhase.Connected, ProbePassed = true }));
@@ -133,6 +157,16 @@ internal static class ReleaseInteractionChecks
         state = state with { Phase = TunnelPhase.Connected, ProbePassed = true };
         Complete(vm.PollAsync()); Assert.True(vm.IsConnected);
         Assert.False(vm.WaitingOnTunnel);
+        response = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        var stop = vm.ToggleConnectionCommand.ExecuteAsync(null);
+        AutoRoutingChecks.Settle(() => requests.Contains("disconnect"));
+        Complete(vm.PollAsync());
+        Assert.False(vm.IsConnected); Assert.False(vm.CanConnect);
+        Assert.Equal(Text.Catalog["Stopping"], vm.StatusText);
+        state = new(TunnelPhase.Disconnected, DateTimeOffset.UtcNow);
+        response.SetResult(new(true, "OK", state)); Complete(stop);
+        Assert.False(vm.IsTunnelActive); Assert.True(vm.CanConnect);
+        Assert.Single(requests, x => x == "disconnect");
     }
 
     private static void CheckTimeout()

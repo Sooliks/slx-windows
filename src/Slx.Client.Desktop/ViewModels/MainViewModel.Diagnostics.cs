@@ -38,6 +38,8 @@ public sealed partial class MainViewModel
             text.AppendLine("Mode: " + (status?.Mode?.ToString() ?? "unknown"));
             text.AppendLine("Protection: " + (status?.ProtectionActive.ToString() ?? "unknown"));
             text.AppendLine("Probe passed: " + (status?.ProbePassed.ToString() ?? "unknown"));
+            text.AppendLine("Confirmed connection in UI: " + IsConnected);
+            if (OldProbe) text.AppendLine("Health confirmation: stale or inconsistent with the current session");
             text.AppendLine("Latest successful VPN observation UTC: " + (status?.LastHealthyAt?.ToString("O") ?? "unknown"));
             text.AppendLine("Application rules: " + (RulesPending ? "pending / not confirmed" : "no pending UI change"));
             text.AppendLine("Code: " + (LastServiceCode ?? "none"));
@@ -57,7 +59,7 @@ public sealed partial class MainViewModel
             if (status?.HealthCheck is {} health)
             {
                 text.AppendLine($"Health incidents: {health.Incidents}, retained: {health.RetainedConnections}, at: {health.At:O}");
-                text.AppendLine("Health meaning: incidents count only checks whose repeat also failed; a single failed attempt is shown but not counted");
+                text.AppendLine("Health meaning: incidents count only checks whose repeat also failed; the time and attempts below describe the latest primary failure, which may have passed on repeat and not counted");
                 AppendHealthAttempt(text, "primary", health.Primary);
                 if (health.Repeat is {} repeat) AppendHealthAttempt(text, "repeat", repeat);
                 if (health.Alternate is {} alternate) AppendHealthAttempt(text, "alternate", alternate);

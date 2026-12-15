@@ -30,8 +30,8 @@ internal static class UpgradeExperienceChecks
             var route = new DnsRouteObservation(DnsRouteStatus.OwnedTunnel, PrefixLength: 1, RouteMetric: 0);
             var attempt = new TransportAttemptSnapshot("hysteria2", 1, 2, 1, now);
             var live = new TunnelStatus(TunnelPhase.Connected, now, UiFixtures.Primary.Name, ConnectedAt: now.AddMinutes(-11),
-                Mode: RoutingMode.SelectedApplications, ProbePassed: true, ProtectionActive: true, ServiceVersion: "0.1.0-alpha.37",
-                HealthCheck: new(1, 0, now, new(ProbeTarget.Gstatic, ProbeOutcome.Success, 83, 204), null, null),
+                Mode: RoutingMode.SelectedApplications, ProbePassed: true, ProtectionActive: true, ServiceVersion: "0.1.0-alpha.38",
+                LastHealthyAt: now.AddSeconds(-5), HealthCheck: new(1, 0, now, new(ProbeTarget.Gstatic, ProbeOutcome.Success, 83, 204), null, null),
                 TrafficRoutes: new(now, route, route), NetworkPath: new(now, PhysicalPathState.Ready),
                 DnsCheck: new(now, new(ProbeTarget.Gstatic, DnsProbeOutcome.Success, 20, 0, Route: route)),
                 TransportExecution: new(attempt, null, null), Lifecycle: new(now, 1, 1, [
@@ -45,7 +45,7 @@ internal static class UpgradeExperienceChecks
                 var radio = Sta.Descendants<RadioButton>(window).Single(x => x.Name == "Choose" + ClientPreferences.ThemeFile(theme));
                 radio.IsChecked = true; Sta.Pump(); Assert.Equal(theme, model.Theme);
                 UiScreenshots.Save(window, "slx37-" + theme);
-                var updater = new UpdateWindow("0.1.0-alpha.37", "ru", theme) { ShowInTaskbar = false,
+                var updater = new UpdateWindow("0.1.0-alpha.38", "ru", theme) { ShowInTaskbar = false,
                     WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, Top = -20000 };
                 try
                 {

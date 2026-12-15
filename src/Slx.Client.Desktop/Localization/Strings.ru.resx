@@ -242,7 +242,7 @@
 <data name="RuleLimit" xml:space="preserve"><value>Для приложений доступно до 128 файлов. Уберите ненужные программы и повторите.</value></data>
 <data name="LiveDuration" xml:space="preserve"><value>Сеанс</value></data>
 <data name="LiveProtocol" xml:space="preserve"><value>Протокол</value></data>
-<data name="LiveChecked" xml:space="preserve"><value>Статус на</value></data>
+<data name="LiveChecked" xml:space="preserve"><value>Проверка</value></data>
 <data name="LiveSafe" xml:space="preserve"><value>Защита включена. При обрыве VPN выбранный трафик блокируется.</value></data>
 <data name="LiveWhole" xml:space="preserve"><value>Защита включена. При обрыве VPN публичный трафик блокируется.</value></data>
 <data name="LiveReady" xml:space="preserve"><value>Выберите способ подключения и включите VPN.</value></data>
@@ -262,4 +262,8 @@
 <data name="StoppedImport" xml:space="preserve"><value>Проверка остановлена. Сервер мог уже привязать устройство. Повторите с той же ссылкой.</value></data>
 <data name="ManualRefresh" xml:space="preserve"><value>Обновляем подписку…</value></data>
 <data name="ConnectionCheckPending" xml:space="preserve"><value>Уточняем состояние VPN…</value></data>
+<data name="WaitingForCommand" xml:space="preserve"><value>Ждём подтверждения от службы SLX.</value></data>
+<data name="OldProbe" xml:space="preserve"><value>Ждём проверки VPN</value></data>
+<data name="OldProbeProtected" xml:space="preserve"><value>Защита включена. Ждём новой проверки доступа через VPN.</value></data>
+<data name="OldProbeUnconfirmed" xml:space="preserve"><value>Результат проверки устарел. Доступ через VPN пока не подтверждён.</value></data>
 </root>

@@ -242,7 +242,7 @@
 <data name="RuleLimit" xml:space="preserve"><value>The limit is 128 application files. Remove unused apps and try again.</value></data>
 <data name="LiveDuration" xml:space="preserve"><value>Session</value></data>
 <data name="LiveProtocol" xml:space="preserve"><value>Protocol</value></data>
-<data name="LiveChecked" xml:space="preserve"><value>Status at</value></data>
+<data name="LiveChecked" xml:space="preserve"><value>Last check</value></data>
 <data name="LiveSafe" xml:space="preserve"><value>Protection is on. Selected traffic is blocked if the VPN drops.</value></data>
 <data name="LiveWhole" xml:space="preserve"><value>Protection is on. Public traffic is blocked if the VPN drops.</value></data>
 <data name="LiveReady" xml:space="preserve"><value>Choose a connection and turn on the VPN.</value></data>
@@ -262,4 +262,8 @@
 <data name="StoppedImport" xml:space="preserve"><value>Stopped waiting. The server may already have linked this device. Retry with the same link.</value></data>
 <data name="ManualRefresh" xml:space="preserve"><value>Refreshing subscription…</value></data>
 <data name="ConnectionCheckPending" xml:space="preserve"><value>Checking VPN status…</value></data>
+<data name="WaitingForCommand" xml:space="preserve"><value>Waiting for the SLX service to confirm the change.</value></data>
+<data name="OldProbe" xml:space="preserve"><value>Awaiting VPN check</value></data>
+<data name="OldProbeProtected" xml:space="preserve"><value>Protection is on. Waiting for a new check to confirm VPN access.</value></data>
+<data name="OldProbeUnconfirmed" xml:space="preserve"><value>The last check is out of date. VPN access is unconfirmed.</value></data>
 </root>

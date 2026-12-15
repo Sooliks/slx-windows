@@ -1,6 +1,10 @@
 # SLX Windows
 
-Version: 0.1.0-alpha.37. STATUS: PARTIAL until required Windows acceptance passes.
+Version: 0.1.0-alpha.38. STATUS: PARTIAL until required Windows acceptance passes.
+
+## Alpha.38 network observations
+
+The desktop weighs service freshness and network evidence separately. A wall clock jump across sleep can age a pending or accepted read even if the monotonic tick source excludes sleep. A new IPC read cannot confirm a supplied LastHealthyAt predating the session, aged at least 45 seconds (three service health intervals), or more than 5 seconds ahead of the read. The card waits for the next observation and reports protection separately. The check time uses LastHealthyAt where present, falling back to the publication time for older replies. During connect, reconnect and explicit off, an intermediate stable snapshot must not turn the card green or show a completed stop before the command resolves. The service remains the sole owner of recovery, protection and route changes. No change to the IPC format, report payload, settings, server, updater trust or service retry schedule.
 
 ## Alpha.37 navigation and observation
 

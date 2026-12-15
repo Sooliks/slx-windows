@@ -1,5 +1,11 @@
 # Verification — SLX Windows
 
+## Alpha.38 — 2026-12-15
+
+- A targeted WPF run on alpha.37 with the new regression scenarios (dotnet test, exit 1) reproduced both a two-minute old successful probe presented as connected and the original session reappearing during reconnect.
+- On alpha.38, pwsh -NoProfile -File ./scripts/verify.ps1 exited 0 with locked restore, no warnings, 884 tests plus the WPF scenario and no skips. It covers late, future and previous-session checks, fresh recovery, a simulated wall time gap, an intermediate read while reconnecting and explicit off without a duplicate mutation. Reviewed compact waiting states and the wide active card. The 25 Node release checks and 18 runtime input checks passed.
+- Reading the installed alpha.35 status was non-mutating. It is not system acceptance of alpha.38. Real suspend/resume, packet-level protection, installer elevation, Windows 10 and the remaining system scenarios below still require independent acceptance.
+
 ## Alpha.37 — 2026-12-15
 
 - Local Release verification, `pwsh -NoProfile -File ./scripts/verify.ps1` exit 0. Locked restore, zero build errors or warnings, 884 tests and the WPF scenario, no skips. Earlier the startup cancellation fixture caught an inline cancellation race. Clearing the operation owner before cancellation fixed it and the same check passed.

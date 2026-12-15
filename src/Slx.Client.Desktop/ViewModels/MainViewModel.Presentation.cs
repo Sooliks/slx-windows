@@ -15,7 +15,7 @@ public sealed partial class MainViewModel
     };
     public bool WaitingOnTunnel => !HasServiceCode && (pendingControlAction is not null ||
         statusFresh && (status?.Phase is TunnelPhase.Connecting or TunnelPhase.Reconnecting or TunnelPhase.Checking or TunnelPhase.Stopping
-            || status is { Phase: TunnelPhase.Connected, ProbePassed: false }));
+            || status is { Phase: TunnelPhase.Connected, ProbePassed: false } || OldProbe));
     public bool ShowCardHelp => HasServiceCode && ShowConnectionAction && !CanReconnect;
     public bool ShowHelpBelow => HasServiceCode && !ShowCardHelp;
     /// <summary>
@@ -30,7 +30,7 @@ public sealed partial class MainViewModel
             if (IsConnected) return "connected";
             if (ServiceStateCopy.IsTrafficFault(LastServiceCode)) return "attention";
             if (!statusFresh) return "unknown";
-            if (IsStartupCleanupWait) return "active";
+            if (IsStartupCleanupWait || AwaitingTransition) return "active";
             if (status?.Phase == TunnelPhase.Faulted || status?.Phase == TunnelPhase.Disconnected && HasServiceCode) return "attention";
             return IsTunnelActive ? "active" : "off";
         }
@@ -39,7 +39,7 @@ public sealed partial class MainViewModel
     public bool RemoveBlocked { get => removeBlocked; private set => SetProperty(ref removeBlocked, value); }
     // One reserved status line carries transient activity, so "Please wait" / "Applying" never inserts a new row.
     // A reported service code keeps priority over activity copy.
-    public bool ShowActivityHint => !HasServiceCode && (RulesPending || IsBusy && !ImportVisible);
+    public bool ShowActivityHint => !HasServiceCode && (RulesPending || IsBusy && !ImportVisible && !(statusFresh && AwaitingTransition));
     public bool ActivityIsRouting => RulesPending;
     public string ActivityHint => RulesPending ? RoutingUpdateText : Text.Catalog[subscriptionOperation != null ? "ManualRefresh" : "Busy"];
     private void NotifyActivity()

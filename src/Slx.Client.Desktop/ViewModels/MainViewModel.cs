@@ -90,7 +90,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public string SubscriptionTitle => saved?.Snapshot.Title ?? Text.Catalog["Subscription"];
     public string SubscriptionUpdated => saved?.Snapshot.FetchedAt.ToLocalTime().ToString("g") ?? "—";
     public string SubscriptionExpiry => saved?.Snapshot.ExpiresAt?.ToLocalTime().ToString("d") ?? Text.Catalog["ExpiryUnknown"];
-    public bool IsConnected => statusFresh && status?.Phase == TunnelPhase.Connected && status.ProbePassed;
+    public bool IsConnected => statusFresh && status is { Phase: TunnelPhase.Connected, ProbePassed: true }
+        && !AwaitingTransition && !OldProbe;
     public bool IsTunnelActive => status?.ProtectionActive == true || status?.Phase is TunnelPhase.Connected or TunnelPhase.Connecting or TunnelPhase.Reconnecting or TunnelPhase.Stopping or TunnelPhase.Checking;
     // A lost connect reply may leave protection installed even when the last snapshot was Disconnected.
     // Offer idempotent explicit off without turning an unknown observation into a claimed active tunnel.
@@ -102,9 +103,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private bool IsStartupCleanupWait => statusFresh && status is { Phase: TunnelPhase.Faulted, ProtectionActive: false, Code: "SERVICE_STARTUP_CLEANUP_PENDING" };
     public bool CanConnect => pendingControlAction != "disconnect" && !UpdateInProgress && !IsStartupCleanupWait && (ShouldRequestDisconnect || !HasUpdateMaintenance && !HasServiceVersionMismatch && !IsBusy && HasSubscription && statusFresh);
     public string ConnectionAction => Text.Catalog[ShouldRequestDisconnect ? "Disconnect" : "Connect"];
-    public string StatusText => Text.Catalog[IsStartupCleanupWait ? "StatusPreparing" : !statusFresh ? ServiceStateCopy.IsTrafficFault(lastServiceCode) ? "StatusOperationUnconfirmed" : lastServiceCode == null ? PendingCaption : status == null ? "StatusUnavailable" : "StatusStale" : status?.Phase switch
+    public string StatusText => Text.Catalog[IsStartupCleanupWait ? "StatusPreparing" : !statusFresh ? ServiceStateCopy.IsTrafficFault(lastServiceCode) ? "StatusOperationUnconfirmed" : lastServiceCode == null ? PendingCaption : status == null ? "StatusUnavailable" : "StatusStale" : AwaitingTransition ? PendingCaption : status?.Phase switch
     {
-        TunnelPhase.Connected when status.ProbePassed => "Connected", TunnelPhase.Connected => "ConnectionCheckPending", TunnelPhase.Connecting => "Connecting",
+        TunnelPhase.Connected when IsConnected => "Connected", TunnelPhase.Connected when OldProbe => "OldProbe", TunnelPhase.Connected => "ConnectionCheckPending", TunnelPhase.Connecting => "Connecting",
         TunnelPhase.Reconnecting => "Reconnecting", TunnelPhase.Checking => "CheckingConnection", TunnelPhase.Stopping => "Stopping",
         TunnelPhase.Faulted => "ConnectionFailed", _ => "NotConnected"
     }];
@@ -114,7 +115,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public string ServiceCodeLabel => LastServiceCode == null ? "" : $"{Text.Catalog["ErrorCode"]}: {LastServiceCode}";
     public string StatusDetail => Text.Catalog[!statusFresh || IsStartupCleanupWait || ServiceStateCopy.IsTrafficFault(LastServiceCode)
         || (status?.Phase is TunnelPhase.Disconnected or TunnelPhase.Faulted) && LastServiceCode != null
-        ? ServiceStateCopy.DetailKey(LastServiceCode) : (status?.Phase is TunnelPhase.Checking or TunnelPhase.Connected) && !IsConnected
+        ? ServiceStateCopy.DetailKey(LastServiceCode) : AwaitingTransition ? "WaitingForCommand"
+        : OldProbe ? status?.ProtectionActive == true ? "OldProbeProtected" : "OldProbeUnconfirmed"
+        : (status?.Phase is TunnelPhase.Checking or TunnelPhase.Connected) && !IsConnected
             ? status.ProtectionActive ? "CheckingConnectionProtected" : "CheckingConnectionUnconfirmed"
             : IsConnected ? status?.ProtectionActive != true ? "LiveUnprotected"
                 : status.Mode == RoutingMode.WholeComputer ? "LiveWhole" : "LiveSafe"

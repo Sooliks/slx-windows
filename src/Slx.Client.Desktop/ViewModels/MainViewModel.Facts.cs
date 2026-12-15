@@ -37,5 +37,5 @@ public sealed partial class MainViewModel
         }
     }
     public int SelectedAppCount=>Applications.Count(item=>item.Enabled);
-    public string LastConnectionCheck=>HasConnectionFacts&&status!=null?status.ObservedAt.ToLocalTime().ToString("HH:mm:ss"):"";
+    public string LastConnectionCheck=>HasConnectionFacts&&status!=null?(status.LastHealthyAt ?? status.ObservedAt).ToLocalTime().ToString("HH:mm:ss"):"";
 }

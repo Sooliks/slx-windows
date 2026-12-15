@@ -12,10 +12,20 @@ public sealed partial class MainViewModel
     private string? pendingControlAction;
     private long? controlReconcileOwner;
     private long acceptedTick;
-    internal void ExpireObservation(long tick)
+    // A live IPC reply may repeat a pre-suspend probe or a previous session during a control request.
+    // These are display gates only. Neither can release protection or trigger a new connection.
+    private bool AwaitingTransition => pendingControlAction is ("connect" or "connect-if-idle" or "reconnect" or "disconnect")
+        && status?.Phase is (TunnelPhase.Connected or TunnelPhase.Disconnected) && !HasServiceCode;
+    private static bool OutsideBudget(long tick, long start, DateTimeOffset now, DateTimeOffset? at, TimeSpan budget) =>
+        tick - start >= budget.TotalMilliseconds || at is { } then && (now - then >= budget || then - now > TimeSpan.FromSeconds(5));
+    // Three 15 s health intervals. Older services do not send a separate health timestamp.
+    private bool OldProbe => statusFresh && status is { Phase: TunnelPhase.Connected, ProbePassed: true, LastHealthyAt: { } at }
+        && serviceReadAt is { } read && (at < status.ConnectedAt || read - at >= TimeSpan.FromSeconds(45) || at - read > TimeSpan.FromSeconds(5));
+    internal void ExpireObservation(long tick, DateTimeOffset? now = null)
     {
         // Elapsed read age matters after resume. ObservedAt describes a publication, not a read.
-        if (disposed || !statusFresh || tick - acceptedTick < PipeContract.ClientStatusTimeout.TotalMilliseconds + timer.Interval.TotalMilliseconds) return;
+        if (disposed || !statusFresh || !OutsideBudget(tick, acceptedTick, now ?? DateTimeOffset.UtcNow, serviceReadAt,
+            PipeContract.ClientStatusTimeout + timer.Interval)) return;
         statusFresh = false;
         lastServiceCode ??= "SERVICE_TIMEOUT";
         NotifyState();
@@ -29,9 +39,10 @@ public sealed partial class MainViewModel
     private async Task<PipeReply> ReadServiceAsync(CancellationToken token)
     {
         var started = Environment.TickCount64;
+        var startedAt = DateTimeOffset.UtcNow;
         var reply = await SendControlAsync(new(PipeContract.Version, "status", Guid.NewGuid()), token).WaitAsync(token);
         token.ThrowIfCancellationRequested();
-        if (Environment.TickCount64 - started >= PipeContract.ClientStatusTimeout.TotalMilliseconds)
+        if (OutsideBudget(Environment.TickCount64, started, DateTimeOffset.UtcNow, startedAt, PipeContract.ClientStatusTimeout))
             throw new ClientFault("SERVICE_TIMEOUT");
         return reply;
     }
@@ -74,8 +85,8 @@ public sealed partial class MainViewModel
     {
         AcceptStatus(observed);
         ReconcileApplicationRevision();
-        if (status!.Phase == TunnelPhase.Connected && status.ProbePassed) connectionFailureCode = null;
-        if (!ServiceStateCopy.IsTrafficFault(lastServiceCode) || status.Phase == TunnelPhase.Connected && status.ProbePassed) lastServiceCode = null;
+        if (IsConnected) connectionFailureCode = null;
+        if (!ServiceStateCopy.IsTrafficFault(lastServiceCode) || IsConnected) lastServiceCode = null;
         if (status.Phase == TunnelPhase.Faulted && status.Code != null) ShowFault(status.Code);
     }
     private async Task ReconcileControlObservationAsync(long owner, CancellationToken cancellationToken)
