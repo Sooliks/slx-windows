@@ -92,9 +92,7 @@
         </UniformGrid>
        </StackPanel>
        <TextBlock Text="{Binding ServiceCodeLabel}" Style="{StaticResource MonoLabel}" Foreground="{DynamicResource Danger}" FontSize="13" LineHeight="19" VerticalAlignment="Center" TextWrapping="Wrap" Visibility="{Binding HasServiceCode, Converter={StaticResource VisibleOrHidden}}"/>
-       <TextBlock x:Name="ActivityHint" Text="{Binding ActivityHint}" FontFamily="{DynamicResource FontUi}" FontSize="13" VerticalAlignment="Center" LineHeight="19" Visibility="Hidden" p:Presence.Show="{Binding ShowActivityHint}" AutomationProperties.LiveSetting="Polite">
-        <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Style.Triggers><DataTrigger Binding="{Binding ActivityIsRouting}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Accent}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
-       </TextBlock>
+       <TextBlock x:Name="ActivityHint" Text="{Binding ActivityHint}" FontFamily="{DynamicResource FontUi}" FontSize="13" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" LineHeight="19" Visibility="Hidden" p:Presence.Show="{Binding ShowActivityHint}" AutomationProperties.LiveSetting="Polite"/>
       </Grid>
      </StackPanel>
      <StackPanel Grid.Column="2" VerticalAlignment="Center" Visibility="{Binding ShowConnectionAction, Converter={StaticResource VisibleWhen}}" MinWidth="186">
@@ -104,7 +102,7 @@
         <TextBlock Text="{Binding}" Foreground="{DynamicResource AccentText}" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="15"/>
        </StackPanel></DataTemplate></Button.ContentTemplate>
       </Button>
-      <Button Visibility="{Binding CanReconnect, Converter={StaticResource VisibleWhen}}" Command="{Binding ReconnectCommand}" AutomationProperties.Name="{l:Tr Reconnect}" ToolTip="{l:Tr Reconnect}" Margin="0,9,0,0" MinHeight="40" Padding="10,7" FontSize="13">
+      <Button Visibility="{Binding ShowReconnect, Converter={StaticResource VisibleWhen}}" Command="{Binding ReconnectCommand}" AutomationProperties.Name="{l:Tr Reconnect}" ToolTip="{l:Tr Reconnect}" Margin="0,9,0,0" MinHeight="40" Padding="10,7" FontSize="13">
        <StackPanel Orientation="Horizontal"><Path Width="17" Height="17" Stroke="{DynamicResource Text}" StrokeThickness="1.6" Data="M14,5 A6.4,6.4 0 1 0 15,10 M10,5 H15 V1" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="{l:Tr Reconnect}" VerticalAlignment="Center"/></StackPanel>
       </Button>
       <Button Content="{l:Tr HelpReport}" Visibility="{Binding ShowCardHelp, Converter={StaticResource VisibleWhen}}" Command="{Binding NavigateCommand}" CommandParameter="help" Margin="0,9,0,0" Padding="10,7" MinHeight="40" FontSize="13"/>
@@ -130,7 +128,9 @@
     </Grid>
     <StackPanel x:Name="SelectedAppsSection" Visibility="{Binding IsSelectedMode, Converter={StaticResource VisibleWhen}}" Margin="0,17,0,0">
      <Border Height="1" Background="{DynamicResource Border}" Margin="0,0,0,12"/>
-     <DockPanel Margin="0,0,0,10"><Button DockPanel.Dock="Right" Content="{l:Tr ManageApps}" Style="{StaticResource LinkButton}" Command="{Binding NavigateCommand}" CommandParameter="applications" MinHeight="28" Padding="8,4" Margin="0,0,-8,0" FontSize="13"/><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="{l:Tr SelectedApps}" Style="{StaticResource SectionTitle}" FontSize="14" VerticalAlignment="Center"/><TextBlock Text="{Binding SelectedAppCount}" Margin="9,0,0,0" ToolTip="{l:Tr StatsApps}" AutomationProperties.Name="{l:Tr StatsApps}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" VerticalAlignment="Center"/></StackPanel></DockPanel>
+     <DockPanel Margin="0,0,0,10"><Button DockPanel.Dock="Right" Content="{l:Tr ManageApps}" Style="{StaticResource LinkButton}" Command="{Binding NavigateCommand}" CommandParameter="applications" MinHeight="28" Padding="8,4" Margin="0,0,-8,0" FontSize="13"/><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="{l:Tr SelectedApps}" Style="{StaticResource SectionTitle}" FontSize="14" VerticalAlignment="Center"/><TextBlock Text="{Binding SelectedAppCount}" Margin="9,0,0,0" ToolTip="{l:Tr StatsApps}" AutomationProperties.Name="{l:Tr StatsApps}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      <TextBlock x:Name="HomeAppsActivity" Style="{StaticResource ApplicationProgress}"/>
+     </StackPanel></DockPanel>
      <v:QuickStartView Margin="0,0,0,12" Visibility="{Binding ShowQuickStart, Converter={StaticResource VisibleWhen}}"/>
      <ItemsControl IsEnabled="{Binding CanEditRouting}" ItemsSource="{Binding SelectedApplications}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate>
       <Border Style="{StaticResource AppChip}" p:Motion.Reveal="True">

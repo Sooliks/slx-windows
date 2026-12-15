@@ -1,12 +1,15 @@
-# SLX VPN 0.1.0-alpha.38
+# SLX VPN 0.1.0-alpha.39
 
-- Карточка показывает время последней успешной проверки VPN. Если служба вернула старую отметку, например после сна, SLX ждёт нового подтверждения. Состояние защиты видно отдельно.
-- Пока выполняется подключение, переподключение или отключение, промежуточный ответ о прошлом сеансе больше не возвращает зелёный статус.
-- В диагностике уточнена разница между результатом последней попытки и общим числом инцидентов.
-- Сохранены обновлённое меню, быстрые действия, скрытый ввод ссылки, автоматический поиск обновлённых приложений в известных папках, четыре темы и добровольные отчёты из раздела «Помощь».
+- При переключении приложения карточка сохраняет подтверждённый статус, таймер и протокол. Ход применения правил виден возле списка. Если отключить последнее приложение, VPN отключится.
+- В разделе «Помощь» появились подсказки для ExitLag, других VPN, Zapret и GoodbyeDPI. Обнаружение программы само по себе не доказывает конфликт.
+- Для распознанных служб Zapret и GoodbyeDPI доступна остановка с подтверждением. Удаление регистрации остановленной службы требует отдельного согласия. Файлы, драйвер WinDivert и службы других VPN сохраняются. Нестандартные сборки могут требовать штатного удаления.
 
 Windows 10 (19041+) и 11, x64. Предварительная сборка без подписи SLX. Подпись поставщика Wintun сохранена. Не отключайте защиту Windows. Полная системная приёмка на чистых компьютерах продолжается.
 
 ## English
 
-The connection card now uses the time of the successful VPN check when available. It waits for fresh network evidence if the service returns an outdated check after sleep. Intermediate replies from a previous session no longer flash a connected state during connect, reconnect or disconnect. Diagnostics distinguish the latest failed attempt from the incident total. This unsigned Windows x64 preview includes the revised navigation, masked input, supported application path updates, four themes and opt-in support reports.
+The connection card keeps confirmed status, session time and protocol visible during live app edits. Rule progress appears by the app list. Turning off the last app disconnects the tunnel.
+
+Help now suggests checks for ExitLag, other VPNs, Zapret and GoodbyeDPI. Detection alone does not establish a conflict. You can confirm stopping recognized Zapret and GoodbyeDPI services. Removing a stopped service registration requires separate approval. Files, WinDivert and other VPN services stay in place. Custom builds may require their own uninstall tools.
+
+Unsigned x64 preview for Windows 10 (19041+) and Windows 11. Keep Windows security enabled. System acceptance remains in progress.

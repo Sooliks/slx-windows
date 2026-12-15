@@ -17,12 +17,12 @@ public sealed partial class MainViewModel
             {
                 preferences = preferences with { CheckUpdatesAutomatically = automatic, UpdateReminderUntil = reminder };
                 SavePreferences();
-            }, () => statusFresh && status?.Phase == TunnelPhase.Disconnected && !status.ProtectionActive && !IsBusy && !IsOverlayVisible && !HasReportPreview
+            }, () => statusFresh && status?.Phase == TunnelPhase.Disconnected && !status.ProtectionActive && !IsBusy && !IsOverlayVisible && !HasReportPreview && !ToolBusy
                 && !UpdateInProgress && !HasUpdateMaintenance && !HasServiceVersionMismatch,
             AcquireUpdateInstallAsync, () => !statusFresh ? "UpdateServiceUnconfirmed"
                 : HasUpdateMaintenance ? "UpdateMaintenanceWait"
                 : status?.Phase != TunnelPhase.Disconnected || status.ProtectionActive ? "UpdateDisconnectFirst"
-                : IsBusy || HasReportPreview ? "UpdateWaitForOperation" : null, persistPreferences,
+                : IsBusy || HasReportPreview || ToolBusy ? "UpdateWaitForOperation" : null, persistPreferences,
             persistPreferences ? ApplyIntegratedUpdateAsync : null, () => statusFresh && IsTunnelActive,
             preferences.InstallUpdatesAutomatically, automatic =>
             {

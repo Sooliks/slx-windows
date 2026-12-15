@@ -47,7 +47,9 @@ public sealed partial class MainViewModel
         });
         SubmitReportCommand = new(SendReportAsync);
         CloseReportCommand = new(() => { if (!SubmitReportCommand.IsRunning) ResetReport(); });
-        CheckToolsCommand = new(() => CheckToolsAsync(true));
+        CheckToolsCommand = new(() => CheckToolsAsync(true), () => !ToolBusy && !checkingTools);
+        ToolActionCommand = new(RunToolActionAsync, target => target != null && !ToolBusy && !checkingTools && !UpdateInProgress && !HasUpdateMaintenance);
+        ToolSettingsCommand = new(() => OpenLink("ms-settings:appsfeatures"));
     }
     private void RememberError(string? code)
     {
@@ -61,18 +63,21 @@ public sealed partial class MainViewModel
     }
     private async Task CheckToolsAsync(bool manual)
     {
-        if (checkingTools || disposed || !manual && Environment.TickCount64 < nextToolsCheck) return;
+        if (checkingTools || ToolBusy || disposed || !manual && Environment.TickCount64 < nextToolsCheck) return;
         checkingTools = true;
+        CheckToolsCommand.NotifyCanExecuteChanged(); ToolActionCommand.NotifyCanExecuteChanged();
         try
         {
-            var tools = await Task.Run(NetworkTools.Observe);
+            var (tools, services) = await Task.Run(() => (NetworkTools.Observe(), ToolService.Observe()));
             if (disposed) return;
             nextToolsCheck = Environment.TickCount64 + 45000;
-            toolsAt = tools is null ? null : DateTimeOffset.UtcNow;
-            networkTools = tools ?? [];
-            OnPropertyChanged(nameof(ToolsSummary)); OnPropertyChanged(nameof(ConflictHint)); OnPropertyChanged(nameof(ShowConflict));
+            ApplyToolScan(tools, services);
         }
-        finally { checkingTools = false; }
+        finally
+        {
+            checkingTools = false;
+            CheckToolsCommand.NotifyCanExecuteChanged(); ToolActionCommand.NotifyCanExecuteChanged();
+        }
     }
     private void ObserveSupportState()
     {

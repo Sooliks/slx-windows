@@ -53,6 +53,12 @@ public sealed partial class MainViewModel
         try
         {
             if (action != "disconnect" && IsSelectedMode) await RepairVersionedApplicationsAsync(current.Token);
+            if (action == "update-applications")
+            {
+                ExpireObservation(Environment.TickCount64);
+                if (owner != generation || disposed || routingOwner != routingChangeVersion) return;
+                if (!IsConnected) { routingDeferred = true; return; }
+            }
             if(action != "disconnect" && SelectedProfile != null)plan=new(SelectedProfile,preferences.Mode,IsWholeMode ? [] : Slx.Client.Windows.ApplicationGroups.Expand(Applications.SelectMany(x=>x.ToRules())),
                 TransportAlternates.For(SelectedProfile,Profiles));
             await mutationGate.WaitAsync(current.Token);
@@ -78,7 +84,7 @@ public sealed partial class MainViewModel
                 if (!reconcile && status!.Phase == TunnelPhase.Faulted && status.Code != null) ShowFault(status.Code);
                 if (action != "disconnect" || reply.Status.Phase == TunnelPhase.Disconnected) ConfirmRoutingMutation(routingOwner);
             }
-            if (reconcile) await ReconcileControlObservationAsync(owner, current.Token);
+            if (reconcile) await ReconcileControlObservationAsync(owner, reply, current.Token);
         }
         catch (Exception error) when (error is ClientFault or OperationCanceledException or IOException or UnauthorizedAccessException)
         {
@@ -92,7 +98,11 @@ public sealed partial class MainViewModel
         {
             if (entered) mutationGate.Release();
             if (ReferenceEquals(startupConnectionOperation, current)) startupConnectionOperation = null;
-            if (owner == generation) { operation = null; EndControlObservation(); IsBusy = false; }
+            if (owner == generation)
+            {
+                operation = null; EndControlObservation(); IsBusy = false;
+                if (action == "update-applications") ResumeDeferredRouting();
+            }
         }
     }
     public async Task<bool> ExitAsync()

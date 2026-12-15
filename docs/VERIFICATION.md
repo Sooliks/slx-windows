@@ -1,5 +1,10 @@
 # Verification — SLX Windows
 
+## Alpha.39 — 2026-12-15
+
+- Targeted WPF regression failed against alpha.38 during a delayed application update. On alpha.39, scripts/verify.ps1 exited 0 with locked restore, Release build and 898 tests plus the WPF scenario. Reviewed RU/EN application toggles with concurrent reads, a second edit during dispatch and synthetic service rows. Verified preview exclusion of service path and identity. Node release checks 25/25 and runtime inputs 18/18 exited 0.
+- Service target validation uses synthetic inputs. No third-party service was modified. Interactive UAC, actual service changes, packet-level protection, installer upgrades and the broader Windows acceptance matrix remain unverified.
+
 ## Alpha.38 — 2026-12-15
 
 - A targeted WPF run on alpha.37 with the new regression scenarios (dotnet test, exit 1) reproduced both a two-minute old successful probe presented as connected and the original session reappearing during reconnect.

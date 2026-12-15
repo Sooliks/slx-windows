@@ -1,6 +1,12 @@
 # SLX Windows
 
-Version: 0.1.0-alpha.38. STATUS: PARTIAL until required Windows acceptance passes.
+Version: 0.1.0-alpha.39. STATUS: PARTIAL until required Windows acceptance passes.
+
+## Alpha.39 routing edits and opt-in help
+
+An application-only update keeps agreeing, fresh connection evidence and shows progress by the rules. Real transitions, stale timestamps, loss of a service read, changes of session and last-rule-off retain their independent handling. Coalesce only unsent edits and reconcile concurrent reads without retrying commands.
+
+Help can request a local one-shot, elevated, interactive action on zapret or zapret2 (winws.exe or winws2.exe) and GoodbyeDPI (goodbyedpi.exe). Match only unambiguous absolute paths, exact own-process service type and state. Recheck the command digest and service handle before acting. Stop requires a running service. Removal requires a stopped service and separate approval, and can remain pending. No user-supplied scripts, drivers, other VPN service changes, arbitrary service names, files or directory cleanup. No repair over IPC or from support data. Service paths and fingerprints stay local. Keep the existing support schema, session policy and update checks.
 
 ## Alpha.38 network observations
 

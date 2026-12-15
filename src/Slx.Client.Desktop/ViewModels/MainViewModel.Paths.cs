@@ -5,6 +5,7 @@ public sealed partial class MainViewModel
 {
     private async Task RepairVersionedApplicationsAsync(CancellationToken cancellationToken)
     {
+        var revision = routingChangeVersion;
         var source = Applications.Select(app => (App: app, Rules: app.ToRules().ToArray())).ToArray();
         if (!source.SelectMany(item => item.Rules).Any(NeedsPathRefresh)) return;
         var repairs = await Task.Run(() => source.Select(item =>
@@ -13,7 +14,7 @@ public sealed partial class MainViewModel
             return (item.App, Rules: ResolveKnownPaths(item.Rules, cancellationToken));
         }).ToArray(), cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
-        if (disposed) return;
+        if (disposed || revision != routingChangeVersion) return;
         var proposed = repairs.SelectMany(item => item.Rules).ToArray();
         if (proposed.Length > 128 || proposed.DistinctBy(rule => rule.ExecutablePath, StringComparer.OrdinalIgnoreCase).Count() != proposed.Length)
             throw new ClientFault("INVALID_APPLICATIONS");

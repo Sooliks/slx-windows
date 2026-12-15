@@ -11,12 +11,12 @@ public sealed partial class MainViewModel
     {
         "connect" or "connect-if-idle" => "Connecting",
         "reconnect" => "Reconnecting", "disconnect" => "Stopping",
-        "update-applications" => "ConnectionCheckPending", _ => "StatusUnknown"
+        _ => "StatusUnknown"
     };
-    public bool WaitingOnTunnel => !HasServiceCode && (pendingControlAction is not null ||
+    public bool WaitingOnTunnel => !HasServiceCode && (pendingControlAction is not null && !UpdatingApps ||
         statusFresh && (status?.Phase is TunnelPhase.Connecting or TunnelPhase.Reconnecting or TunnelPhase.Checking or TunnelPhase.Stopping
             || status is { Phase: TunnelPhase.Connected, ProbePassed: false } || OldProbe));
-    public bool ShowCardHelp => HasServiceCode && ShowConnectionAction && !CanReconnect;
+    public bool ShowCardHelp => HasServiceCode && ShowConnectionAction && !ShowReconnect;
     public bool ShowHelpBelow => HasServiceCode && !ShowCardHelp;
     /// <summary>
     /// Visual tone of the status panel. It only restates facts already shown as text: "connected" requires the same
@@ -39,12 +39,15 @@ public sealed partial class MainViewModel
     public bool RemoveBlocked { get => removeBlocked; private set => SetProperty(ref removeBlocked, value); }
     // One reserved status line carries transient activity, so "Please wait" / "Applying" never inserts a new row.
     // A reported service code keeps priority over activity copy.
-    public bool ShowActivityHint => !HasServiceCode && (RulesPending || IsBusy && !ImportVisible && !(statusFresh && AwaitingTransition));
-    public bool ActivityIsRouting => RulesPending;
-    public string ActivityHint => RulesPending ? RoutingUpdateText : Text.Catalog[subscriptionOperation != null ? "ManualRefresh" : "Busy"];
+    private bool UpdatingApps => pendingControlAction == "update-applications";
+    public bool ShowRuleProgress => RulesPending && (UpdatingApps || !statusFresh || routingUnconfirmed || routingDeferred);
+    public bool ShowActivityHint => !HasServiceCode && IsBusy && !UpdatingApps && !ImportVisible && !(statusFresh && AwaitingTransition);
+    public string ActivityHint => Text.Catalog[subscriptionOperation != null ? "ManualRefresh" : "Busy"];
     private void NotifyActivity()
     {
-        OnPropertyChanged(nameof(WaitingOnTunnel)); OnPropertyChanged(nameof(ShowActivityHint)); OnPropertyChanged(nameof(ActivityIsRouting)); OnPropertyChanged(nameof(ActivityHint));
+        OnPropertyChanged(nameof(WaitingOnTunnel)); OnPropertyChanged(nameof(ShowActivityHint));
+        OnPropertyChanged(nameof(ShowRuleProgress)); OnPropertyChanged(nameof(ActivityHint));
+        OnPropertyChanged(nameof(ShowReconnect)); OnPropertyChanged(nameof(RoutingUpdateText));
     }
     // Confirmations float as a toast and clear themselves; warnings and errors stay until dismissed or replaced.
     private static readonly HashSet<string> TransientNotices = ["Imported", "Updated", "DiagnosticsCopied", "ReceiptCopied", "UpdateCompleted", "UpdateCancelled"];

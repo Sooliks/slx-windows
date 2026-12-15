@@ -29,7 +29,9 @@ public sealed partial class MainViewModel
         // Application-library edits cannot change whole-PC routes or erase an unconfirmed result.
         if (IsWholeMode && !connectionChangePending) return;
         routingChangeVersion++; pendingAppRevision = null;
+        routingUnconfirmed = false;
         RulesPending = true;
+        NotifyActivity();
         var delay = new CancellationTokenSource();
         routingDelay = delay;
         _ = ApplyRoutingAsync(delay);
@@ -42,7 +44,7 @@ public sealed partial class MainViewModel
             await Task.Delay(400, delay.Token);
             if (disposed || !IsTunnelActive) return;
             // Nothing was sent yet: keep the edit and submit it after the next authoritative status, not never.
-            if (!statusFresh || IsBusy || WaitForApplicationReadiness) { routingDeferred = true; return; }
+            if (!statusFresh || IsBusy || WaitForApplicationReadiness) { routingDeferred = true; NotifyActivity(); return; }
             await ChangeTunnelAsync(IsSelectedMode && !HasSelectedApplications ? "disconnect"
                 : connectionChangePending ? "reconnect" : "update-applications");
         }

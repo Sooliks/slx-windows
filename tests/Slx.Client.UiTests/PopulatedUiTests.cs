@@ -21,6 +21,7 @@ public sealed class PopulatedUiTests
         {
             CaptionChecks.Run(window, model);
             ComboChecks.Run(window, model);
+            LiveSwitchChecks.Run(window);
             ReleaseInteractionChecks.Run(window);
             UpgradeExperienceChecks.Run(window, model);
             LayoutChecks.Run(window, model);

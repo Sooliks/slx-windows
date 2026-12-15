@@ -22,6 +22,13 @@
  <Style TargetType="ToolTip"><Setter Property="Background" Value="{DynamicResource SurfaceRaised}"/><Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="BorderBrush" Value="{DynamicResource ControlBorder}"/><Setter Property="FontFamily" Value="{DynamicResource FontText}"/><Setter Property="FontSize" Value="13"/><Setter Property="Padding" Value="10,8"/><Setter Property="MaxWidth" Value="360"/></Style>
  <Style x:Key="KeyboardFocus" TargetType="Control"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Control"><Border BorderBrush="{DynamicResource Accent}" BorderThickness="2" Margin="-2" CornerRadius="{DynamicResource ControlRadius}" SnapsToDevicePixels="True" IsHitTestVisible="False"/></ControlTemplate></Setter.Value></Setter></Style>
  <Style x:Key="PrimaryKeyboardFocus" TargetType="Control"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Control"><Grid IsHitTestVisible="False"><Border BorderBrush="{DynamicResource Accent}" BorderThickness="2" Margin="-2" CornerRadius="{DynamicResource ControlRadius}"/><Border BorderBrush="{DynamicResource AccentText}" BorderThickness="2" Margin="2" CornerRadius="{DynamicResource SmallRadius}" SnapsToDevicePixels="True"/></Grid></ControlTemplate></Setter.Value></Setter></Style>
+ <Style x:Key="ApplicationProgress" TargetType="TextBlock">
+  <Setter Property="Text" Value="{Binding RoutingUpdateText}"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+  <Setter Property="FontFamily" Value="{DynamicResource FontUi}"/><Setter Property="FontSize" Value="13"/>
+  <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="14,0,0,0"/>
+  <Setter Property="TextWrapping" Value="NoWrap"/><Setter Property="Visibility" Value="Hidden"/>
+  <Setter Property="p:Presence.Show" Value="{Binding ShowRuleProgress}"/><Setter Property="AutomationProperties.LiveSetting" Value="Polite"/>
+ </Style>
  <!-- Buttons: secondary (default), PrimaryButton (action), LinkButton (quiet/ghost), DangerButton. -->
  <Style TargetType="Button"><Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}"/>
   <Setter Property="Background" Value="{DynamicResource ControlFill}"/><Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="BorderBrush" Value="{DynamicResource ButtonBorder}"/>

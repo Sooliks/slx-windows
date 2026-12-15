@@ -89,14 +89,19 @@ public sealed partial class MainViewModel
         if (!ServiceStateCopy.IsTrafficFault(lastServiceCode) || IsConnected) lastServiceCode = null;
         if (status.Phase == TunnelPhase.Faulted && status.Code != null) ShowFault(status.Code);
     }
-    private async Task ReconcileControlObservationAsync(long owner, CancellationToken cancellationToken)
+    private async Task ReconcileControlObservationAsync(long owner, PipeReply replyToCommand, CancellationToken cancellationToken)
     {
         // A known mutation reply and a concurrently accepted read cannot order each other's snapshots.
         // Fence existing polls and read once after the reply; never replay the known mutation.
         var revision = ++observationRevision;
         controlReconcileOwner = owner;
-        statusFresh = false;
-        EndControlObservation();
+        // A concurrently observed loss of connectivity always wins. Preserve an agreeing
+        // live observation only while we re-read after a successful rules-only command.
+        if (!UpdatingApps || !replyToCommand.Success || replyToCommand.Status is not
+            { Phase: TunnelPhase.Connected, ProtectionActive: true, ProbePassed: true }
+            || !IsConnected || status?.ProtectionActive != true || status.ConnectedAt != replyToCommand.Status.ConnectedAt)
+            statusFresh = false;
+        if (!UpdatingApps) EndControlObservation();
         NotifyState();
         bool CanAccept() => owner == generation && revision == observationRevision && !disposed;
         try
@@ -120,7 +125,8 @@ public sealed partial class MainViewModel
     {
         observationRevision++;
         controlReconcileOwner = null;
-        statusFresh = false;
+        // A live application edit changes a routing revision, not the tunnel's health.
+        if (action != "update-applications") statusFresh = false;
         pendingControlAction = action;
         controlOperationStartedAt = DateTimeOffset.UtcNow;
     }

@@ -66,7 +66,7 @@
 <data name="RemoveApp" xml:space="preserve"><value>Убрать из списка</value></data>
 <data name="RouteApp" xml:space="preserve"><value>Направлять приложение через VPN</value></data>
 <data name="NoSearchResults" xml:space="preserve"><value>Подходящих приложений нет.</value></data>
-<data name="RulesPending" xml:space="preserve"><value>Применяем изменения…</value></data>
+<data name="RulesPending" xml:space="preserve"><value>Обновляем правила…</value></data>
 <data name="RulesNotice" xml:space="preserve"><value>Выбор приложений применяется к новым соединениям без перезапуска VPN. Для уже открытого сеанса может понадобиться переподключение самого приложения.</value></data>
 <data name="AppLimitations" xml:space="preserve"><value>Поддерживаются обычные .exe. Лаунчеры, защищённые приложения и приложения из Store могут потребовать отдельной настройки. Изоляция DNS по приложениям не гарантируется.</value></data>
 <data name="DiscoveryTitle" xml:space="preserve"><value>Добавить запущенное приложение</value></data>
@@ -152,7 +152,7 @@
  <data name="CachedProfiles" xml:space="preserve"><value>Сохранённые настройки доступны. Обновить подписку можно кнопкой «Обновить».</value></data>
  <data name="ProfilesAutoRefresh" xml:space="preserve"><value>Способы подключения обновляются при запуске.</value></data>
  <data name="FaultCleanup" xml:space="preserve"><value>Windows ещё завершает отключение VPN. Подождите несколько секунд и повторите подключение.</value></data>
-<data name="RulesUnconfirmed" xml:space="preserve"><value>Применение изменений ещё не подтверждено.</value></data>
+<data name="RulesUnconfirmed" xml:space="preserve"><value>Изменения не подтверждены</value></data>
 <data name="FindExecutable" xml:space="preserve"><value>Выбрать файл</value></data>
 <data name="StatsTitle" xml:space="preserve"><value>О подключении</value></data>
 <data name="StatsDuration" xml:space="preserve"><value>Время подключения</value></data>
@@ -231,7 +231,7 @@
 <data name="ToolsUnknown" xml:space="preserve"><value>Нет свежих данных. Проверьте ещё раз.</value></data>
 <data name="ToolsFound" xml:space="preserve"><value>Обнаружены процессы</value></data>
 <data name="ToolsClear" xml:space="preserve"><value>Знакомых сетевых программ не обнаружено.</value></data>
-<data name="ToolsHint" xml:space="preserve"><value>Эти программы могут менять маршруты или обработку трафика. Если связь пропадает, приостановите их по одной и повторите проверку. Сам факт запуска не подтверждает конфликт.</value></data>
+<data name="ToolsHint" xml:space="preserve"><value>Совпадение по имени не доказывает конфликт. Проверяйте программы по одной.</value></data>
 <data name="ToolsCheck" xml:space="preserve"><value>Проверить снова</value></data>
 <data name="HistoryTitle" xml:space="preserve"><value>Ошибки за этот сеанс</value></data>
 <data name="ReportNeedsDevice" xml:space="preserve"><value>Отправка доступна с привязанного устройства. Можно скопировать диагностику вручную.</value></data>
@@ -266,4 +266,21 @@
 <data name="OldProbe" xml:space="preserve"><value>Ждём проверки VPN</value></data>
 <data name="OldProbeProtected" xml:space="preserve"><value>Защита включена. Ждём новой проверки доступа через VPN.</value></data>
 <data name="OldProbeUnconfirmed" xml:space="preserve"><value>Результат проверки устарел. Доступ через VPN пока не подтверждён.</value></data>
+<data name="ToolStop" xml:space="preserve"><value>Остановить службу</value></data>
+<data name="ToolRemove" xml:space="preserve"><value>Удалить службу…</value></data>
+<data name="ToolOn" xml:space="preserve"><value>Служба работает</value></data>
+<data name="ToolOff" xml:space="preserve"><value>Служба остановлена</value></data>
+<data name="ToolSettings" xml:space="preserve"><value>Приложения Windows ↗</value></data>
+<data name="ToolVpn" xml:space="preserve"><value>Другой VPN · отключите его туннель и проверьте настройки блокировки сети.</value></data>
+<data name="ToolGame" xml:space="preserve"><value>ExitLag · отключите оптимизацию для проблемной игры.</value></data>
+<data name="ToolFilter" xml:space="preserve"><value>Zapret и GoodbyeDPI · если запускали вручную, закройте окно программы.</value></data>
+<data name="ToolNote" xml:space="preserve"><value>Сначала остановите службу и проверьте связь. Удаление необязательно. Каждое действие требует подтверждения. Файлы и WinDivert сохранятся.</value></data>
+<data name="ToolUnsupported" xml:space="preserve"><value>Часть служб не удалось проверить. Для других сборок используйте штатное удаление программы.</value></data>
+<data name="ToolBusy" xml:space="preserve"><value>Ожидаем подтверждения и ответа Windows…</value></data>
+<data name="ToolCancelled" xml:space="preserve"><value>Действие отменено.</value></data>
+<data name="ToolStopped" xml:space="preserve"><value>Служба остановлена. Проверьте связь. При перезагрузке служба может запуститься снова.</value></data>
+<data name="ToolRemoving" xml:space="preserve"><value>Windows приняла запрос на удаление службы. Проверьте список ещё раз после закрытия программы.</value></data>
+<data name="ToolStopping" xml:space="preserve"><value>Windows ещё останавливает службу. Повторите проверку позже.</value></data>
+<data name="ToolFailed" xml:space="preserve"><value>Windows не подтвердила результат. Проверьте список и права администратора.</value></data>
+<data name="ToolManual" xml:space="preserve"><value>Если нужной службы нет в списке, используйте средства удаления самой программы.</value></data>
 </root>

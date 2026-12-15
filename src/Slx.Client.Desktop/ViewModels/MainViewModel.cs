@@ -98,8 +98,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private bool ShouldRequestDisconnect => IsTunnelActive || operation is not null || !statusFresh && lastServiceCode is not null;
     public bool ShowConnectionAction => HasSubscription || ShouldRequestDisconnect;
     public bool ShowImportAction => !ShowConnectionAction;
-    public bool CanReconnect => !UpdateInProgress && !HasUpdateMaintenance && !HasServiceVersionMismatch && statusFresh && HasSubscription && IsTunnelActive && !IsBusy;
-    public bool CanEditRouting => !UpdateInProgress && !HasUpdateMaintenance && !HasServiceVersionMismatch && !IsBusy;
+    public bool ShowReconnect => !UpdateInProgress && !HasUpdateMaintenance && !HasServiceVersionMismatch && statusFresh && HasSubscription && IsTunnelActive && (!IsBusy || UpdatingApps);
+    public bool CanReconnect => ShowReconnect && !IsBusy;
+    public bool CanEditRouting => !UpdateInProgress && !HasUpdateMaintenance && !HasServiceVersionMismatch && (!IsBusy || UpdatingApps);
     private bool IsStartupCleanupWait => statusFresh && status is { Phase: TunnelPhase.Faulted, ProtectionActive: false, Code: "SERVICE_STARTUP_CLEANUP_PENDING" };
     public bool CanConnect => pendingControlAction != "disconnect" && !UpdateInProgress && !IsStartupCleanupWait && (ShouldRequestDisconnect || !HasUpdateMaintenance && !HasServiceVersionMismatch && !IsBusy && HasSubscription && statusFresh);
     public string ConnectionAction => Text.Catalog[ShouldRequestDisconnect ? "Disconnect" : "Connect"];
@@ -149,7 +150,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void Notice(string key) { messageKey = key; OnPropertyChanged(nameof(Message)); OnPropertyChanged(nameof(ShowMessage)); ScheduleNoticeDismiss(key); }
     private void NotifyState()
     {
-        foreach (var name in new[] { nameof(ShowCardHelp), nameof(ShowHelpBelow), nameof(StatusTone), nameof(HasConnectionFacts), nameof(HasActiveProtocol), nameof(ConnectionDuration), nameof(ActiveProtocol), nameof(LastConnectionCheck), nameof(RoutingUpdateText), nameof(IsConnected), nameof(CanEditRouting), nameof(CanConnect), nameof(CanReconnect), nameof(ConnectionAction), nameof(ShowConnectionAction), nameof(ShowImportAction), nameof(StatusText), nameof(StatusHelp), nameof(StatusDetail), nameof(LastServiceCode), nameof(HasServiceCode), nameof(ServiceCodeLabel), nameof(HasSubscription), nameof(NoSubscription), nameof(ShowQuickStart) }) OnPropertyChanged(name);
+        foreach (var name in new[] { nameof(ShowCardHelp), nameof(ShowHelpBelow), nameof(StatusTone), nameof(HasConnectionFacts), nameof(HasActiveProtocol), nameof(ConnectionDuration), nameof(ActiveProtocol), nameof(LastConnectionCheck), nameof(IsConnected), nameof(CanEditRouting), nameof(CanConnect), nameof(CanReconnect), nameof(ConnectionAction), nameof(ShowConnectionAction), nameof(ShowImportAction), nameof(StatusText), nameof(StatusHelp), nameof(StatusDetail), nameof(LastServiceCode), nameof(HasServiceCode), nameof(ServiceCodeLabel), nameof(HasSubscription), nameof(NoSubscription), nameof(ShowQuickStart) }) OnPropertyChanged(name);
         OnPropertyChanged(nameof(IsLastActiveApp)); ObserveSupportState(); NotifyActivity();
         OnPropertyChanged(nameof(CanEditImport)); OnPropertyChanged(nameof(IsImporting)); OnPropertyChanged(nameof(IsRefreshingNow)); OnPropertyChanged(nameof(SubscriptionRefreshHint));
         OpenImportCommand?.NotifyCanExecuteChanged();

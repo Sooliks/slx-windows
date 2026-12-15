@@ -3,6 +3,11 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Slx.Client.Service;
 
+if (args is ["--slx-network-tool", ..])
+{
+    Environment.ExitCode = Slx.Client.Windows.ToolService.ConfirmAction(args);
+    return;
+}
 if(UpdateClaimCommand.Requested(args))
 {
     Environment.ExitCode=await UpdateClaimCommand.RunAsync(args);

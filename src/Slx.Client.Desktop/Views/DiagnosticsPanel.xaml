@@ -26,7 +26,33 @@
    <StackPanel>
     <DockPanel><p:ActivityRing Margin="0,0,10,0" Visibility="{Binding CheckToolsCommand.IsRunning, Converter={StaticResource VisibleWhen}}"/><Button DockPanel.Dock="Right" Content="{l:Tr ToolsCheck}" Command="{Binding CheckToolsCommand}" MinHeight="34" Padding="12,6"/><TextBlock Text="{l:Tr ToolsTitle}" Style="{StaticResource PanelTitle}" VerticalAlignment="Center"/></DockPanel>
     <TextBlock Text="{Binding ToolsSummary}" Margin="0,8,0,4" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
-    <TextBlock Text="{l:Tr ToolsHint}" Style="{StaticResource MutedText}"/>
+    <StackPanel Visibility="{Binding ShowToolHelp, Converter={StaticResource VisibleWhen}}">
+     <TextBlock Text="{l:Tr ToolsHint}" Style="{StaticResource MutedText}"/>
+     <TextBlock Text="{Binding ToolAdvice}" TextWrapping="Wrap" Margin="0,8,0,2"/>
+     <ItemsControl ItemsSource="{Binding ToolServices}">
+      <ItemsControl.ItemTemplate><DataTemplate>
+       <Border Background="{DynamicResource ControlInset}" Padding="12,9" Margin="0,8,0,0"><DockPanel>
+        <Button DockPanel.Dock="Right" Command="{Binding DataContext.ToolActionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" Padding="12,6" MinHeight="36" Margin="8,0,0,0">
+         <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+          <Setter Property="Content" Value="{l:Tr ToolStop}"/>
+          <Style.Triggers><DataTrigger Binding="{Binding Running}" Value="False"><Setter Property="Content" Value="{l:Tr ToolRemove}"/></DataTrigger></Style.Triggers>
+         </Style></Button.Style>
+        </Button>
+        <StackPanel><TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+         <TextBlock><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+          <Setter Property="Text" Value="{l:Tr ToolOn}"/>
+          <Style.Triggers><DataTrigger Binding="{Binding Running}" Value="False"><Setter Property="Text" Value="{l:Tr ToolOff}"/></DataTrigger></Style.Triggers>
+         </Style></TextBlock.Style></TextBlock>
+        </StackPanel>
+       </DockPanel></Border>
+      </DataTemplate></ItemsControl.ItemTemplate>
+     </ItemsControl>
+     <Button HorizontalAlignment="Left" Command="{Binding ToolSettingsCommand}" Content="{l:Tr ToolSettings}" Margin="0,12,0,0" Padding="12,6" MinHeight="34"/>
+    </StackPanel>
+    <DockPanel Visibility="{Binding HasToolNotice, Converter={StaticResource VisibleWhen}}" Margin="0,10,0,0">
+     <p:ActivityRing Margin="0,0,10,0" Visibility="{Binding ToolBusy, Converter={StaticResource VisibleWhen}}"/>
+     <TextBlock Text="{Binding ToolNotice}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    </DockPanel>
    </StackPanel>
   </Border>
   <StackPanel Visibility="{Binding HasHistory, Converter={StaticResource VisibleWhen}}" Margin="0,14,0,0">
