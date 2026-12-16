@@ -4,7 +4,7 @@ using System.Windows.Media.Animation;
 namespace Slx.Client.Desktop.Presentation;
 /// <summary>
 /// One owner for short interface motion (site tokens: 140 ms controls, 180 ms entry, 220 ms choices,
-/// 360 ms confirmation, 650 ms route). Every animation is a one-shot from the current value; nothing loops.
+/// 360 ms confirmation, 650 ms route). Decorative motion is one-shot. ActivityRing owns its visible-only busy loop.
 /// When motion is unavailable (Windows animations off, High Contrast, hidden or minimized window, render
 /// checks) the final value is applied synchronously, so state never depends on an animation finishing.
 /// </summary>

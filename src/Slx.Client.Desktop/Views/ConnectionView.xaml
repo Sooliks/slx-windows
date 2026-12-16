@@ -29,6 +29,9 @@
       <RadioButton x:Name="ChooseTerminal" GroupName="Palette" IsChecked="{Binding IsTerminal}" AutomationProperties.Name="{l:Tr ThemeTerminal}" ToolTip="{l:Tr ThemeTerminal}" Padding="0" Width="42" MinHeight="32">
        <Grid Width="23" Height="16"><Border Background="#3A3A3A" CornerRadius="3"/><Path Fill="#F1F1F1" Data="M0,13 L15,0 H20 Q23,0 23,3 V13 Q23,16 20,16 H3 Q0,16 0,13 Z"/></Grid>
       </RadioButton>
+      <RadioButton x:Name="ChooseWhite" GroupName="Palette" IsChecked="{Binding IsWhite}" AutomationProperties.Name="{l:Tr ThemeWhite}" ToolTip="{l:Tr ThemeWhite}" Padding="0" Width="42" MinHeight="32">
+       <Grid Width="23" Height="16"><Border Background="#FFFFFF" BorderBrush="#949494" BorderThickness="1"/><Path Fill="#151515" Data="M0,15 L15,0 H23 V16 H0 Z"/></Grid>
+      </RadioButton>
       <RadioButton x:Name="ChooseAurora" GroupName="Palette" IsChecked="{Binding IsAurora}" AutomationProperties.Name="{l:Tr ThemeAurora}" ToolTip="{l:Tr ThemeAurora}" Padding="0" Width="42" MinHeight="32">
        <Grid Width="23" Height="16"><Border Background="#5741B8" CornerRadius="3"/><Path Fill="#61EDDB" Data="M0,13 L15,0 H20 Q23,0 23,3 V13 Q23,16 20,16 H3 Q0,16 0,13 Z"/></Grid>
       </RadioButton>
@@ -57,7 +60,7 @@
           </Style.Triggers>
          </Style></Path.Style>
         </Path>
-        <p:ActivityRing Margin="0,-1,0,0" HorizontalAlignment="Center" Visibility="{Binding WaitingOnTunnel, Converter={StaticResource VisibleWhen}}"/>
+        <p:ActivityRing x:Name="TunnelProgress" Margin="0,-1,0,0" HorizontalAlignment="Center" Visibility="{Binding WaitingOnTunnel, Converter={StaticResource VisibleWhen}}"/>
        </Grid>
        <TextBlock Text="{Binding StatusText}" Style="{StaticResource SectionTitle}" FontFamily="{DynamicResource FontDisplay}" FontSize="24" LineHeight="31" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
       </DockPanel>

@@ -32,9 +32,10 @@ public sealed record ClientPreferences(string Language = "ru", string Theme = "o
     // Older clients ignore the optional palette and still recognize the base theme.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Palette { get; init; }
-    [JsonIgnore] public string ActiveTheme => Palette is "aurora" or "ember" ? Palette : Theme;
+    [JsonIgnore] public string ActiveTheme => IsPalette(Palette) ? Palette! : Theme;
+    public static bool IsPalette(string? value) => value is "aurora" or "ember" or "white";
     public static string ThemeFile(string name) => name switch
-    { "terminal" => "Terminal", "aurora" => "Aurora", "ember" => "Ember", _ => "Olive" };
+    { "terminal" => "Terminal", "aurora" => "Aurora", "ember" => "Ember", "white" => "White", _ => "Olive" };
     public override string ToString() => "ClientPreferences { Private settings = [redacted] }";
 }
 /// <summary>Alternates are other transports of the same server/location, tried only after repeated failures.</summary>

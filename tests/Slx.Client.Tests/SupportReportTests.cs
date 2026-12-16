@@ -52,6 +52,8 @@ public class SupportReportTests
         var persisted = JsonSerializer.Serialize(settings);
         var parsed = JsonSerializer.Deserialize<ClientPreferences>(persisted)!;
         Assert.Equal("terminal", parsed.Theme); Assert.Equal("ember", parsed.ActiveTheme); Assert.Single(parsed.Applications!);
+        var white = JsonSerializer.Deserialize<ClientPreferences>(JsonSerializer.Serialize(settings with { Palette = "white" }))!;
+        Assert.Equal("white", white.ActiveTheme); Assert.Equal("White", ClientPreferences.ThemeFile(white.ActiveTheme));
         Assert.Equal("terminal", (parsed with { Palette = "unsupported" }).ActiveTheme);
     }
 }

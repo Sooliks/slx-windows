@@ -36,6 +36,7 @@ internal static class MotionLifecycleChecks
             host.Show(); Sta.Pump();
             CheckConfirmation(host);
             CheckRoute(host);
+            ActivityRingChecks.Run(host);
         }
         finally
         {

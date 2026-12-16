@@ -2,6 +2,16 @@
  <Border Style="{StaticResource Card}"><StackPanel>
   <TextBlock Text="{l:Tr DiagnosticsTitle}" Style="{StaticResource SectionTitle}"/>
   <TextBlock Text="{l:Tr SupportHint}" Style="{StaticResource MutedText}" Margin="0,8,0,14"/>
+  <Border Background="{DynamicResource ControlInset}" CornerRadius="{DynamicResource ControlRadius}" Padding="14,12" Margin="0,0,0,14" Visibility="{Binding ShowHealthSummary, Converter={StaticResource VisibleWhen}}">
+   <StackPanel>
+    <UniformGrid Rows="1">
+     <StackPanel><TextBlock Text="{l:Tr HealthMisses}" Style="{StaticResource MutedText}" FontSize="13"/><TextBlock Text="{Binding FailedChecks}" Style="{StaticResource PanelTitle}" Margin="0,3,0,0"/></StackPanel>
+     <StackPanel><TextBlock Text="{l:Tr HealthAttempts}" Style="{StaticResource MutedText}" FontSize="13"/><TextBlock Text="{Binding RecoveryAttempts}" Style="{StaticResource PanelTitle}" Margin="0,3,0,0"/></StackPanel>
+     <StackPanel><TextBlock Text="{l:Tr HealthLast}" Style="{StaticResource MutedText}" FontSize="13"/><TextBlock Text="{Binding LastRecoveryTime}" FontFamily="{DynamicResource FontUi}" Margin="0,5,0,0" FontSize="14" TextWrapping="Wrap"/></StackPanel>
+    </UniformGrid>
+    <TextBlock Text="{l:Tr HealthNote}" Style="{StaticResource MutedText}" Margin="0,10,0,0" FontSize="13"/>
+   </StackPanel>
+  </Border>
   <WrapPanel>
    <Button Content="{l:Tr ReportReview}" Style="{StaticResource PrimaryButton}" Command="{Binding PrepareReportCommand}" Visibility="{Binding CanPrepareReport, Converter={StaticResource VisibleWhen}}" Margin="0,0,10,6"/>
    <Button Content="{l:Tr DiagnosticsCopy}" Command="{Binding CopyDiagnosticsCommand}" Margin="0,0,0,6"/>

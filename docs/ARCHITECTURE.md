@@ -1,5 +1,9 @@
 # Boundaries
 
+Alpha.40: ActivityRing owns a WPF transform clock while its operation is visible. The window and system
+motion policy stop and resume the clock. Unloading detaches all policy subscriptions. White terminal
+uses the existing optional palette and a shared XAML dictionary. Help reads the service snapshot only.
+
 Alpha.34: TransportRotation changes its selected index only after a successful HTTPS probe through
 the pinned candidate and a failed recheck on the live path. AlternateTransportProbe runs a transient,
 job-contained copy of the trusted core with an authenticated loopback listener. Its only allowed

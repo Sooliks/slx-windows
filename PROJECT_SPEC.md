@@ -1,6 +1,10 @@
 # SLX Windows
 
-Version: 0.1.0-alpha.39. STATUS: PARTIAL until required Windows acceptance passes.
+Version: 0.1.0-alpha.40. STATUS: PARTIAL until required Windows acceptance passes.
+
+## Alpha.40 visible progress and white terminal
+
+The busy arc may loop only while visible in a visible, non-minimized window with motion enabled. It resumes on restore. Decorative timers remain bounded. A checking publication alone cannot represent a successful reply time. Help distinguishes repeated check failures from recovery attempts when the service observation is fresh. White is an optional palette shared with the updater. No service, report, routing or IPC policy changes.
 
 ## Alpha.39 routing edits and opt-in help
 

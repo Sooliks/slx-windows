@@ -1,5 +1,11 @@
 # Verification — SLX Windows
 
+## Alpha.40 — 2026-12-16
+
+- dotnet test tests/Slx.Client.UiTests -c Release --no-restore exited 1 on the original ring after 1050 ms. After the fix the arc continued moving, paused on minimize and policy changes, restarted on restore and stopped on removal.
+- pwsh -NoProfile -File ./scripts/verify.ps1 exited 0. Locked restore, build with zero warnings, 898 tests, one WPF suite and source size checks passed. Reviewed fixture captures of the white theme, compact checking state, Help and updater. Node release checks (25) and runtime inputs (18) passed.
+- No installed upgrade, live network mutation, packet-loss simulation or clean Windows 10 acceptance performed.
+
 ## Alpha.39 — 2026-12-15
 
 - Targeted WPF regression failed against alpha.38 during a delayed application update. On alpha.39, scripts/verify.ps1 exited 0 with locked restore, Release build and 898 tests plus the WPF scenario. Reviewed RU/EN application toggles with concurrent reads, a second edit during dispatch and synthetic service rows. Verified preview exclusion of service path and identity. Node release checks 25/25 and runtime inputs 18/18 exited 0.

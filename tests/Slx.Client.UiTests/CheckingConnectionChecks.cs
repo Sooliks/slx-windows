@@ -28,7 +28,7 @@ internal static class CheckingConnectionChecks
         try
         {
             model.Page = "connection";
-            foreach (var theme in new[] { "olive", "terminal" })
+            foreach (var theme in new[] { "olive", "terminal", "white" })
             foreach (var language in new[] { "ru", "en" })
             {
                 model.Theme = theme; model.Language = language;
@@ -36,9 +36,12 @@ internal static class CheckingConnectionChecks
                 observed = observed with { Phase = TunnelPhase.Connected, ProbePassed = true, ProtectionActive = true };
                 Poll(model);
                 Assert.True(model.IsConnected); Assert.Equal("connected", model.StatusTone);
+                Assert.False(Named<ActivityRing>(window, "TunnelProgress").IsVisible);
                 var duration = TimeSpan.Parse(model.ConnectionDuration);
                 observed = observed with { Phase = TunnelPhase.Checking, ProbePassed = false };
                 Poll(model);
+                Assert.True(Named<ActivityRing>(window, "TunnelProgress").IsVisible);
+                Assert.Equal("—", model.LastConnectionCheck);
                 Assert.False(model.IsConnected); Assert.True(model.IsTunnelActive);
                 Assert.Equal("active", model.StatusTone);
                 Assert.Equal(Text.Catalog["CheckingConnection"], model.StatusText);
@@ -62,6 +65,7 @@ internal static class CheckingConnectionChecks
                 observed = observed with { Phase = TunnelPhase.Connected, ProbePassed = true };
                 Poll(model);
                 Assert.True(model.IsConnected); Assert.Equal("connected", model.StatusTone);
+                Assert.False(Named<ActivityRing>(window, "TunnelProgress").IsVisible);
                 Assert.True(TimeSpan.Parse(model.ConnectionDuration) >= duration);
             }
             // An unexpected unprotected snapshot cannot claim protection or successful connectivity.

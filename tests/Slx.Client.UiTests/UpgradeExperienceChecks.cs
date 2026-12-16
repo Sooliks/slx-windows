@@ -30,7 +30,7 @@ internal static class UpgradeExperienceChecks
             var route = new DnsRouteObservation(DnsRouteStatus.OwnedTunnel, PrefixLength: 1, RouteMetric: 0);
             var attempt = new TransportAttemptSnapshot("hysteria2", 1, 2, 1, now);
             var live = new TunnelStatus(TunnelPhase.Connected, now, UiFixtures.Primary.Name, ConnectedAt: now.AddMinutes(-11),
-                Mode: RoutingMode.SelectedApplications, ProbePassed: true, ProtectionActive: true, ServiceVersion: "0.1.0-alpha.39",
+                Mode: RoutingMode.SelectedApplications, ProbePassed: true, ProtectionActive: true, ServiceVersion: "0.1.0-alpha.40",
                 LastHealthyAt: now.AddSeconds(-5), HealthCheck: new(1, 0, now, new(ProbeTarget.Gstatic, ProbeOutcome.Success, 83, 204), null, null),
                 TrafficRoutes: new(now, route, route), NetworkPath: new(now, PhysicalPathState.Ready),
                 DnsCheck: new(now, new(ProbeTarget.Gstatic, DnsProbeOutcome.Success, 20, 0, Route: route)),
@@ -40,12 +40,12 @@ internal static class UpgradeExperienceChecks
             model.SendOverride = (_, _) => Task.FromResult(new PipeReply(true, "OK", live));
             model.PollAsync().GetAwaiter().GetResult();
             Sta.Resize(window, 1200, 820);
-            foreach (var theme in new[] { "olive", "aurora", "ember", "terminal" })
+            foreach (var theme in new[] { "olive", "aurora", "ember", "white", "terminal" })
             {
                 var radio = Sta.Descendants<RadioButton>(window).Single(x => x.Name == "Choose" + ClientPreferences.ThemeFile(theme));
                 radio.IsChecked = true; Sta.Pump(); Assert.Equal(theme, model.Theme);
                 UiScreenshots.Save(window, "slx37-" + theme);
-                var updater = new UpdateWindow("0.1.0-alpha.39", "ru", theme) { ShowInTaskbar = false,
+                var updater = new UpdateWindow("0.1.0-alpha.40", "ru", theme) { ShowInTaskbar = false,
                     WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, Top = -20000 };
                 try
                 {
@@ -64,6 +64,13 @@ internal static class UpgradeExperienceChecks
             Assert.Same(model.RemoveAppCommand, removal.Command);
             removal.Command.Execute(removal.CommandParameter);
             Assert.Equal(5, model.Applications.Count); Assert.All(model.Applications, x => Assert.True(x.Enabled));
+            live = live with { Recovery = new(2, RecoveryCause.ProbeFailed, now.AddMinutes(-11)) };
+            model.PollAsync().GetAwaiter().GetResult();
+            model.Theme = "white"; model.Page = "help"; Sta.Pump();
+            Assert.True(model.ShowHealthSummary); Assert.Equal("1", model.FailedChecks);
+            Assert.Equal("2", model.RecoveryAttempts);
+            Assert.Equal(now.AddMinutes(-11).ToLocalTime().ToString("dd.MM HH:mm:ss"), model.LastRecoveryTime);
+            UiScreenshots.Save(window, "slx40-help-white");
             model.Theme = "aurora"; model.Page = "help";
             model.PrepareReportCommand.Execute(null); Sta.Resize(window, 1200, 820);
             string body = model.ReportPreview;

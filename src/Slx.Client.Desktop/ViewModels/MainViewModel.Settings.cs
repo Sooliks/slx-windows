@@ -14,14 +14,15 @@ public sealed partial class MainViewModel
     public string Theme
     {
         get => preferences.ActiveTheme;
-        set { if (value is not ("olive" or "terminal" or "aurora" or "ember") || value == Theme) return;
-            preferences = value is "aurora" or "ember" ? preferences with { Palette = value }
+        set { if (value == Theme || (value is not ("olive" or "terminal") && !ClientPreferences.IsPalette(value))) return;
+            preferences = ClientPreferences.IsPalette(value) ? preferences with { Palette = value }
                 : preferences with { Theme = value, Palette = null };
             ThemeManager.Apply(value); SavePreferences(); OnPropertyChanged();
-            OnPropertyChanged(nameof(IsOlive)); OnPropertyChanged(nameof(IsTerminal)); OnPropertyChanged(nameof(IsAurora)); OnPropertyChanged(nameof(IsEmber)); }
+            OnPropertyChanged(nameof(IsOlive)); OnPropertyChanged(nameof(IsTerminal)); OnPropertyChanged(nameof(IsWhite)); OnPropertyChanged(nameof(IsAurora)); OnPropertyChanged(nameof(IsEmber)); }
     }
     public bool IsOlive { get => Theme == "olive"; set { if (value) Theme = "olive"; } }
     public bool IsTerminal { get => Theme == "terminal"; set { if (value) Theme = "terminal"; } }
+    public bool IsWhite { get => Theme == "white"; set { if (value) Theme = "white"; } }
     public bool IsAurora { get => Theme == "aurora"; set { if (value) Theme = "aurora"; } }
     public bool IsEmber { get => Theme == "ember"; set { if (value) Theme = "ember"; } }
     public bool AutoStart

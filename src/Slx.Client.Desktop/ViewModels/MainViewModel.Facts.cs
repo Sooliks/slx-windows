@@ -37,5 +37,21 @@ public sealed partial class MainViewModel
         }
     }
     public int SelectedAppCount=>Applications.Count(item=>item.Enabled);
-    public string LastConnectionCheck=>HasConnectionFacts&&status!=null?(status.LastHealthyAt ?? status.ObservedAt).ToLocalTime().ToString("HH:mm:ss"):"";
+    public string LastConnectionCheck
+    {
+        get
+        {
+            if (!HasConnectionFacts || status is null) return "";
+            // A Checking publication isn't a successful measurement, even on an older service.
+            var time = status.LastHealthyAt ?? (IsConnected ? status.ObservedAt : (DateTimeOffset?)null);
+            return time is { } at && at >= status.ConnectedAt && at <= serviceReadAt?.AddSeconds(5)
+                ? at.ToLocalTime().ToString("HH:mm:ss") : "—";
+        }
+    }
+
+    public bool ShowHealthSummary => statusFresh && (status?.HealthCheck != null || status?.Recovery != null);
+    public string FailedChecks => statusFresh ? status?.HealthCheck?.Incidents.ToString() ?? "—" : "—";
+    public string RecoveryAttempts => statusFresh ? status?.Recovery?.Count.ToString() ?? "—" : "—";
+    public string LastRecoveryTime => statusFresh && status?.Recovery is { Count: > 0 } recovery
+        ? recovery.At.ToLocalTime().ToString("dd.MM HH:mm:ss") : "—";
 }

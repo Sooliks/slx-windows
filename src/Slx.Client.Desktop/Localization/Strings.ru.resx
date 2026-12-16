@@ -21,8 +21,8 @@
 <data name="Connecting" xml:space="preserve"><value>Подключаемся…</value></data>
 <data name="Reconnecting" xml:space="preserve"><value>Переподключаемся…</value></data>
 <data name="CheckingConnection" xml:space="preserve"><value>Проверяем соединение…</value></data>
-<data name="CheckingConnectionProtected" xml:space="preserve"><value>Проверяем доступ через VPN. Связь пока не подтверждена. Защита включена.</value></data>
-<data name="CheckingConnectionUnconfirmed" xml:space="preserve"><value>Проверяем доступ через VPN. Связь пока не подтверждена.</value></data>
+<data name="CheckingConnectionProtected" xml:space="preserve"><value>Защита включена. Ждём ответа через VPN. SLX сам повторит проверку.</value></data>
+<data name="CheckingConnectionUnconfirmed" xml:space="preserve"><value>Ждём ответа через VPN. Связь и защита пока не подтверждены.</value></data>
 <data name="Stopping" xml:space="preserve"><value>Отключаемся…</value></data>
 <data name="ConnectionFailed" xml:space="preserve"><value>Нужно проверить подключение</value></data>
 <data name="StatusUnknown" xml:space="preserve"><value>Проверяем службу…</value></data>
@@ -81,6 +81,11 @@
 <data name="LanguageEn" xml:space="preserve"><value>English</value></data>
 <data name="Theme" xml:space="preserve"><value>Тема</value></data>
 <data name="ThemeOlive" xml:space="preserve"><value>SLX / Оливковая</value></data>
+<data name="HealthMisses" xml:space="preserve"><value>Сбои проверок</value></data>
+<data name="HealthAttempts" xml:space="preserve"><value>Восстановления</value></data>
+<data name="HealthLast" xml:space="preserve"><value>Последняя попытка</value></data>
+<data name="HealthNote" xml:space="preserve"><value>Сбой засчитывается, если повторная проверка тоже не удалась. Уже открытые соединения при этом могут работать. Прочерк означает, что данных нет.</value></data>
+<data name="ThemeWhite" xml:space="preserve"><value>Белый терминал</value></data>
 <data name="ThemeTerminal" xml:space="preserve"><value>Терминал</value></data>
 <data name="Behavior" xml:space="preserve"><value>Поведение приложения</value></data>
 <data name="AutoStart" xml:space="preserve"><value>Запускать SLX при входе в Windows</value></data>
@@ -158,7 +163,7 @@
 <data name="StatsDuration" xml:space="preserve"><value>Время подключения</value></data>
 <data name="StatsProtocol" xml:space="preserve"><value>Способ подключения</value></data>
 <data name="StatsApps" xml:space="preserve"><value>Выбрано приложений</value></data>
-<data name="StatsChecked" xml:space="preserve"><value>Последняя проверка</value></data>
+<data name="StatsChecked" xml:space="preserve"><value>Последний успешный ответ через VPN по местному времени</value></data>
   <data name="TrafficProtected" xml:space="preserve"><value>Защита включена. При обрыве VPN выбранный трафик блокируется до восстановления. Отключить защиту можно кнопкой «Отключиться».</value></data>
 <data name="FaultStartup" xml:space="preserve"><value>Не удалось настроить автозапуск SLX. Проверьте настройки автозагрузки Windows и попробуйте ещё раз.</value></data>
 <data name="UpdatesTitle" xml:space="preserve"><value>Обновления приложения</value></data>
@@ -242,7 +247,7 @@
 <data name="RuleLimit" xml:space="preserve"><value>Для приложений доступно до 128 файлов. Уберите ненужные программы и повторите.</value></data>
 <data name="LiveDuration" xml:space="preserve"><value>Сеанс</value></data>
 <data name="LiveProtocol" xml:space="preserve"><value>Протокол</value></data>
-<data name="LiveChecked" xml:space="preserve"><value>Проверка</value></data>
+<data name="LiveChecked" xml:space="preserve"><value>Ответ VPN</value></data>
 <data name="LiveSafe" xml:space="preserve"><value>Защита включена. При обрыве VPN выбранный трафик блокируется.</value></data>
 <data name="LiveWhole" xml:space="preserve"><value>Защита включена. При обрыве VPN публичный трафик блокируется.</value></data>
 <data name="LiveReady" xml:space="preserve"><value>Выберите способ подключения и включите VPN.</value></data>

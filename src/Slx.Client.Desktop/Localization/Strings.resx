@@ -21,8 +21,8 @@
 <data name="Connecting" xml:space="preserve"><value>Connecting…</value></data>
 <data name="Reconnecting" xml:space="preserve"><value>Reconnecting…</value></data>
 <data name="CheckingConnection" xml:space="preserve"><value>Checking connection…</value></data>
-<data name="CheckingConnectionProtected" xml:space="preserve"><value>Checking VPN access. Connectivity is unconfirmed. Traffic protection is on.</value></data>
-<data name="CheckingConnectionUnconfirmed" xml:space="preserve"><value>Checking VPN access. Connectivity is unconfirmed.</value></data>
+<data name="CheckingConnectionProtected" xml:space="preserve"><value>Protection is on. Waiting for the VPN to respond. SLX will check again.</value></data>
+<data name="CheckingConnectionUnconfirmed" xml:space="preserve"><value>Waiting for the VPN to respond. Connectivity and protection are unconfirmed.</value></data>
 <data name="Stopping" xml:space="preserve"><value>Disconnecting…</value></data>
 <data name="ConnectionFailed" xml:space="preserve"><value>Connection needs attention</value></data>
 <data name="StatusUnknown" xml:space="preserve"><value>Checking the service…</value></data>
@@ -81,6 +81,11 @@
 <data name="LanguageEn" xml:space="preserve"><value>English</value></data>
 <data name="Theme" xml:space="preserve"><value>Theme</value></data>
 <data name="ThemeOlive" xml:space="preserve"><value>SLX / Olive</value></data>
+<data name="HealthMisses" xml:space="preserve"><value>Failed checks</value></data>
+<data name="HealthAttempts" xml:space="preserve"><value>Recovery attempts</value></data>
+<data name="HealthLast" xml:space="preserve"><value>Last attempt</value></data>
+<data name="HealthNote" xml:space="preserve"><value>A failed check counts only if the retry also failed. Existing connections may still work. A dash means no data.</value></data>
+<data name="ThemeWhite" xml:space="preserve"><value>White terminal</value></data>
 <data name="ThemeTerminal" xml:space="preserve"><value>Terminal</value></data>
 <data name="Behavior" xml:space="preserve"><value>App behavior</value></data>
 <data name="AutoStart" xml:space="preserve"><value>Launch SLX when I sign in to Windows</value></data>
@@ -242,7 +247,7 @@
 <data name="RuleLimit" xml:space="preserve"><value>The limit is 128 application files. Remove unused apps and try again.</value></data>
 <data name="LiveDuration" xml:space="preserve"><value>Session</value></data>
 <data name="LiveProtocol" xml:space="preserve"><value>Protocol</value></data>
-<data name="LiveChecked" xml:space="preserve"><value>Last check</value></data>
+<data name="LiveChecked" xml:space="preserve"><value>Last reply</value></data>
 <data name="LiveSafe" xml:space="preserve"><value>Protection is on. Selected traffic is blocked if the VPN drops.</value></data>
 <data name="LiveWhole" xml:space="preserve"><value>Protection is on. Public traffic is blocked if the VPN drops.</value></data>
 <data name="LiveReady" xml:space="preserve"><value>Choose a connection and turn on the VPN.</value></data>
